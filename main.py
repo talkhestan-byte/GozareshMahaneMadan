@@ -533,7 +533,9 @@ def init_haulage():
                     try:
                         day = jdate(normalize_digits(s.get('date', '')))
                     except Exception:
-                        continue
+                        # Keep the original text for legacy rows with a missing/invalid date;
+                        # the row remains visible for manual reconciliation but is not month-counted.
+                        day = normalize_digits(s.get('date', '')).strip()
                     # Older records did not store numeric weight. Preserve them with 0 (unknown);
                     # all newly submitted services are validated as strictly greater than zero.
                     weight = max(0.0, float(s.get('weight') or 0))
