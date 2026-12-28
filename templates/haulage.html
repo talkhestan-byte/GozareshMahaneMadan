@@ -64,10 +64,11 @@
  </div>
  <div class="wtitle">⚡ دسترسی سریع <small>برای شروع، یکی از دکمه‌ها را انتخاب کنید</small></div>
  <div class="toolbar" style="padding:0">
-  <button class="tile t-green" onclick="showView('service')"><span class="ico">✚</span>سرویس جدید</button>
-  <button class="tile t-purple" onclick="showView('projects')"><span class="ico">📂</span>تعریف پروژه</button>
-  <button class="tile t-orange" onclick="showView('trucks')"><span class="ico">🚛</span>ثبت ماشین</button>
-  <button class="tile t-cyan" onclick="showView('report')"><span class="ico">🖨️</span>چاپ گزارش</button>
+  {% if can_service %}<button class="tile t-green" onclick="showView('service')"><span class="ico">✚</span>سرویس جدید</button>
+  {% endif %}{% if can_project %}<button class="tile t-purple" onclick="showView('projects')"><span class="ico">📂</span>تعریف پروژه</button>
+  {% endif %}{% if can_truck %}<button class="tile t-orange" onclick="showView('trucks')"><span class="ico">🚛</span>ثبت ماشین</button>
+  {% endif %}{% if can_report %}<button class="tile t-cyan" onclick="showView('report')"><span class="ico">🖨️</span>چاپ گزارش</button>
+ {% endif %}
  </div>
  <div class="wtitle" style="margin-top:13px">▤ آخرین سرویس‌های حمل بار</div>
  <div class="tablebox"><table><thead><tr><th>پروژه</th><th>پلاک ماشین</th><th>راننده</th><th>وزن بار (تن)</th><th>کرایه (تومان)</th></tr></thead><tbody id="recentRows"></tbody></table></div>
