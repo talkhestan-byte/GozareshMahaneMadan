@@ -22,15 +22,19 @@ const createUserForm=$('#manager-create-user-form');
 createUserForm?.addEventListener('submit',async e=>{
  e.preventDefault();
  const btn=createUserForm.querySelector('button[type="submit"]'),status=$('#manager-create-user-status');
+ const username=String(createUserForm.elements.username?.value||'').trim();
+ const password=String(createUserForm.elements.password?.value||'');
+ if(!username){status.textContent='نام کاربری وارد نشده است؛ کاربری ایجاد نشد.';createUserForm.elements.username?.focus();return;}
+ if(password.length<6){status.textContent='رمز عبور باید حداقل ۶ نویسه باشد؛ کاربری ایجاد نشد.';createUserForm.elements.password?.focus();return;}
  btn.disabled=true;status.textContent='در حال ایجاد کاربر...';
  try{
-  const response=await fetch(createUserForm.action,{method:'POST',body:new FormData(createUserForm),redirect:'follow'});
-  if(!response.ok)throw new Error('ایجاد کاربر ناموفق بود ('+response.status+')');
-  status.textContent='کاربر با موفقیت ایجاد شد';
+  const response=await fetch(createUserForm.action,{method:'POST',body:new FormData(createUserForm),headers:{'Accept':'application/json'}});
+  let result={};try{result=await response.json();}catch(_e){}
+  if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:(Array.isArray(result.detail)?'اطلاعات واردشده معتبر نیست؛ کاربری ایجاد نشد.':'ایجاد کاربر ناموفق بود ('+response.status+')'));
+  status.textContent=result.message||'کاربر با موفقیت ایجاد شد.';
   createUserForm.reset();
-  document.querySelector('#manager-user-editor')?.dispatchEvent(new Event('manager-refresh-users'));
-  setTimeout(()=>location.reload(),700);
- }catch(err){status.textContent=err.message;}
+  setTimeout(()=>location.reload(),900);
+ }catch(err){status.textContent=err.message||'خطا در ایجاد کاربر؛ هیچ کاربری ایجاد نشد.';}
  finally{btn.disabled=false;}
 });
 async function clock(){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const el=document.querySelector('.manager-hero-caption b');if(el)el.textContent=d.datetime}}catch(e){}}clock();setInterval(clock,30000);
