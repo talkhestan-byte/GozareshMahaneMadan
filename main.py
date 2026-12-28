@@ -512,8 +512,9 @@ def init_haulage():
         CREATE INDEX IF NOT EXISTS idx_haulage_services_day ON haulage_services(day);
         CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
         """)
-        legacy = DATA / 'haulage.sqlite3'
-        if legacy.exists() and not c.execute("SELECT 1 FROM settings WHERE key='haulage_legacy_migrated'").fetchone():
+        legacy_candidates = [DATA / 'haulage.sqlite3', BASE.parent / 'transit' / 'data' / 'haulage.sqlite3', BASE.parent / 'upgraded-adventure' / 'data' / 'haulage.sqlite3']
+        legacy = next((p for p in legacy_candidates if p.exists()), None)
+        if legacy and not c.execute("SELECT 1 FROM settings WHERE key='haulage_legacy_migrated'").fetchone():
             old = None
             try:
                 old = sqlite3.connect(legacy)
