@@ -4,6 +4,35 @@ function draw(points){const c=$('#manager-chart');if(!c)return;const w=Math.max(
 async function load(){const month=$('#manager-month').value.trim();$('#manager-status')?.textContent;try{const r=await fetch('/api/summary?month='+encodeURIComponent(month),{cache:'no-store'});if(!r.ok)throw new Error('دریافت اطلاعات ناموفق بود ('+r.status+')');const d=await r.json(),days=d.daily||[],work=days.filter(x=>x.kind==='work'),noLoad=work.filter(x=>Number(x.incoming||0)===0),holidays=days.filter(x=>x.kind==='holiday');const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(days.length)+' روز ثبت‌شده'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'تن ثبت‌شده'],['آب مصرفی',fmt(d.water_tons),'تن ثبت‌شده'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن']];const classes=['kpi-work','kpi-production','kpi-diesel','kpi-water','kpi-drilling','kpi-stock'],icons=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h5v16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v11H3zM7 20v-6h10v6M7 9h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'];$('#manager-kpis').innerHTML=k.map(([a,b,c],i)=>'<article class="manager-kpi '+classes[i]+'"><span class="kpi-icon">'+icons[i]+'</span><span class="kpi-label">'+a+'</span><strong>'+b+'</strong><small>'+c+'</small>'+(i===0?'<div class="kpi-progress"><i style="width:'+Math.min(100,days.length?d.worked_days/days.length*100:0)+'%"></i></div>':'')+'</article>').join('');try{const hr=await fetch('/api/haulage/summary?month='+encodeURIComponent(month),{cache:'no-store'});if(hr.ok){const h=await hr.json();$('#manager-kpis').insertAdjacentHTML('beforeend','<article class="manager-kpi kpi-haulage"><span class="kpi-icon">🚛</span><span class="kpi-label">حمل‌ونقل ماه</span><strong>'+fmt(h.services)+' سرویس</strong><small>'+fmt(h.trucks)+' ماشین فعال · هزینه '+fmt(h.fare)+' تومان · وزن '+fmt(h.weight)+' تن</small></article>');}}catch(e){}$('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);const ops=[['دپوی باطله',val(d.cadastral_waste,'تن')],['روزهای بدون بار',val(noLoad.length,'روز')],['روزهای تعطیل',val(holidays.length,'روز')],['مصرف برق',val(d.electricity,'کیلووات‌ساعت')],['دپوی مصالح',val(d.cadastral_material,'تن')],['آزمایش و آتشباری',val(d.events,'مورد')]];$('#manager-operations').innerHTML=ops.map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');const alerts=[];noLoad.forEach(x=>alerts.push('روز '+x.display_day+': روز کاری بدون ورودی بار ثبت شده است.'+(x.reason?' علت: '+x.reason:'')));if(d.stock_difference<0)alerts.push('فروش این ماه از تولید بیشتر بوده و به میزان '+fmt(Math.abs(d.stock_difference))+' تن از دپوی قبلی برداشت شده است.');if(!days.length)alerts.push('برای دوره انتخابی اطلاعات روزانه ثبت نشده است.');$('#manager-alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="manager-alert">⚠ '+a+'</div>').join(''):'<div class="manager-alert ok">✓ مورد هشدار مشخصی در داده‌های این دوره پیدا نشد.</div>';$('#manager-alert-count').textContent=fmt(alerts.length);window._managerPoints=days;draw(days);$('#manager-updated').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');}catch(e){$('#manager-alerts').innerHTML='<div class="manager-alert">خطا در دریافت اطلاعات: '+e.message+'</div>';}}
 $('#manager-refresh').addEventListener('click',load);$('#manager-month').addEventListener('change',load);initMonth();load();window.addEventListener('resize',()=>{if(window._managerPoints)draw(window._managerPoints)});const oldDraw=draw;function redrawAfterLoad(){};
 async function admin(){try{const s=await fetch('/api/settings',{cache:'no-store'});if(s.ok){const d=await s.json();$('#manager-truck').value=d.truck_weight||20;$('#manager-bucket').value=d.bucket_weight||2;$('#manager-show-reports').checked=d.show_reports!=='0';$('#manager-show-analytics').checked=d.show_analytics!=='0';}}catch(e){}}
-admin();async function clock(){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const el=document.querySelector('.manager-hero-caption b');if(el)el.textContent=d.datetime}}catch(e){}}clock();setInterval(clock,30000);
+admin();
+const settingsForm=$('#manager-settings-form');
+settingsForm?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=settingsForm.querySelector('button[type="submit"]'),status=$('#manager-settings-status');
+ btn.disabled=true;status.textContent='در حال ذخیره...';
+ try{
+  const response=await fetch(settingsForm.action,{method:'POST',body:new FormData(settingsForm),redirect:'follow'});
+  if(!response.ok)throw new Error('ذخیره تنظیمات ناموفق بود ('+response.status+')');
+  status.textContent='تنظیمات با موفقیت ذخیره شد';
+  await admin();
+ }catch(err){status.textContent=err.message;}
+ finally{btn.disabled=false;}
+});
+const createUserForm=$('#manager-create-user-form');
+createUserForm?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=createUserForm.querySelector('button[type="submit"]'),status=$('#manager-create-user-status');
+ btn.disabled=true;status.textContent='در حال ایجاد کاربر...';
+ try{
+  const response=await fetch(createUserForm.action,{method:'POST',body:new FormData(createUserForm),redirect:'follow'});
+  if(!response.ok)throw new Error('ایجاد کاربر ناموفق بود ('+response.status+')');
+  status.textContent='کاربر با موفقیت ایجاد شد';
+  createUserForm.reset();
+  document.querySelector('#manager-user-editor')?.dispatchEvent(new Event('manager-refresh-users'));
+  setTimeout(()=>location.reload(),700);
+ }catch(err){status.textContent=err.message;}
+ finally{btn.disabled=false;}
+});
+async function clock(){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const el=document.querySelector('.manager-hero-caption b');if(el)el.textContent=d.datetime}}catch(e){}}clock();setInterval(clock,30000);
 document.querySelector('.manager-bottom-nav a[href="#manager-admin"]')?.addEventListener('click',()=>{const panel=document.getElementById('manager-admin');if(panel)panel.open=true;});
 })();
