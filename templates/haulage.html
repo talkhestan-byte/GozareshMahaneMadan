@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183c78"><link rel="manifest" href="manifest.json">
+<title>ثبت سرویس ماشین‌های حمل بار</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{--navy:#17366f;--blue:#2877d7;--cyan:#16b8d2;--purple:#8055c9;--orange:#f39a28;--green:#32a66a;--red:#df5b58;--ink:#243957;--line:#b8cce8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,#dcecff,#eef5ff 45%,#e6e9fa);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);padding:24px 12px}
+.shell{width:min(900px,100%);margin:0 auto;background:linear-gradient(145deg,#f9fcff,#e7f0fc);border:2px solid #fff;border-radius:17px;padding:12px;box-shadow:0 15px 40px #18366f30, inset 0 0 0 1px #b4c9e8}
+.top{background:linear-gradient(180deg,#477fc4,#1e4f91);border:2px solid #8eb6e4;border-radius:11px;padding:12px 17px;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:inset 0 2px #ffffff55,0 4px 0 #c6d9f1}
+.brand{display:flex;align-items:center;gap:12px}.brandIcon{width:48px;height:48px;border-radius:11px;background:linear-gradient(145deg,#fff,#bcecff);border:2px solid #fff;display:grid;place-items:center;font-size:28px;box-shadow:0 3px 0 #153d76}.brand h1{font-size:18px;margin:0;font-weight:900}.brand small{font-size:10px;color:#dcecff}.clock{font-size:11px;color:#e5f1ff;text-align:left}
+.toolbar{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:14px 5px 12px}
+.tile{width:112px;min-height:86px;border:2px solid #fff;border-radius:12px;color:#fff;cursor:pointer;font:inherit;font-weight:800;font-size:11px;padding:8px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 0 #9bb3d2,0 6px 12px #203d6520,inset 0 2px #ffffff88;transition:.13s;text-shadow:0 1px 2px #203b66}.tile .ico{font-size:28px;line-height:1.2;filter:drop-shadow(0 2px 1px #1d376355)}.tile:hover{transform:translateY(-2px);filter:brightness(1.08)}.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #9bb3d2,inset 0 2px #ffffff66}.tile.active{outline:3px solid #ffd45a;outline-offset:1px}
+.t-blue{background:linear-gradient(#65b8fa,#2470c4)}.t-green{background:linear-gradient(#68d99a,#20945b)}.t-purple{background:linear-gradient(#b18af1,#7144bd)}.t-orange{background:linear-gradient(#ffc16b,#e57b19)}.t-cyan{background:linear-gradient(#69deea,#129cb8)}.t-red{background:linear-gradient(#ff9690,#d44b52)}
+.window{background:#f9fcff;border:2px solid #8baed9;border-radius:12px;padding:13px;margin:0 3px 12px;box-shadow:inset 0 1px #fff,0 4px 0 #c1d4eb;display:none}.window.active{display:block;animation:pop .18s ease}@keyframes pop{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wtitle{margin:-5px -5px 13px;background:linear-gradient(90deg,#2c69b3,#68a6e4);border:1px solid #9cc8f2;border-radius:8px;color:white;padding:8px 12px;font-size:13px;font-weight:900;box-shadow:inset 0 1px #ffffff66;display:flex;align-items:center;justify-content:space-between;gap:8px}.wtitle small{font-weight:500;color:#e8f4ff;font-size:10px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:11px;font-weight:800;margin:0 3px 5px;color:#3d5d87}.field input,.field select{width:100%;border:2px solid #9bbce2;border-radius:8px;padding:9px 10px;background:linear-gradient(#fff,#f0f6ff);color:#223b61;font:inherit;font-size:12px;outline:none;box-shadow:inset 0 2px 4px #264d7d14,0 2px 0 #d6e5f6}.field input:focus,.field select:focus{border-color:#18aaca;box-shadow:0 0 0 3px #16b8d233}.field.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.action{border:1px solid #fff;border-radius:8px;padding:8px 15px;font:inherit;font-size:11px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 3px 0 #9bb4d3,0 4px 8px #27466a25,inset 0 1px #ffffff88;text-shadow:0 1px 2px #25436a}.action:active{transform:translateY(2px);box-shadow:0 1px 0 #9bb4d3}.a-blue{background:linear-gradient(#64b4f4,#2470c4)}.a-green{background:linear-gradient(#68d99a,#20945b)}.a-orange{background:linear-gradient(#ffc16b,#e57b19)}.a-purple{background:linear-gradient(#b18af1,#7144bd)}.a-cyan{background:linear-gradient(#69deea,#129cb8)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:2px 3px 12px}.stat{background:linear-gradient(145deg,#fff,#edf5ff);border:2px solid #c1d8f3;border-radius:11px;padding:10px;text-align:center;box-shadow:inset 0 1px #fff,0 3px 0 #d1dfef}.stat .symbol{font-size:23px}.stat small{display:block;font-size:10px;color:#58708f}.stat b{font-size:17px;color:#234e87}
+.tablebox{overflow:auto;border:1px solid #8eadd2;border-radius:7px;background:white}table{width:100%;border-collapse:collapse;min-width:500px;font-size:11px}th{background:linear-gradient(#dcecff,#bcd6f3);color:#244b7b;border:1px solid #9cb8d9;padding:9px 8px;text-align:center;font-weight:900}td{border:1px solid #c4d2e3;padding:8px;text-align:center;color:#314967}tbody tr:nth-child(even){background:#f0f6fd}tbody tr:hover{background:#fff5d8}.empty{text-align:center;padding:20px;color:#8296b1}
+.summary{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.sumitem{background:linear-gradient(#fff,#edf5ff);border:1px solid #a9c5e7;border-radius:8px;padding:8px 12px;font-size:11px}.sumitem b{color:#1c5e9d}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.project{border:1px solid #a9c7e9;background:linear-gradient(145deg,#fff,#eaf3ff);border-radius:9px;padding:11px;text-align:center;font-size:12px;box-shadow:0 2px 0 #c4d8ee}.project strong{display:block;color:#2b66a8;font-size:17px;margin-top:5px}
+.note{font-size:10px;color:#8294ac;margin-top:8px}
+.footer{text-align:center;font-size:9px;color:#90a4bf;padding:2px}
+@media(max-width:600px){body{padding:10px 6px}.shell{padding:8px}.brand h1{font-size:15px}.clock{display:none}.tile{width:calc(33.33% - 8px);min-height:75px}.tile .ico{font-size:25px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.projects{grid-template-columns:repeat(2,1fr)}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ html,body{background:#fff!important;padding:0!important;margin:0!important;color:#111!important}
+ .shell{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+ .top,.toolbar,.footer,.no-print{display:none!important}
+ .window{display:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;background:#fff!important}
+ #reportWindow{display:block!important}
+ .wtitle{display:none!important}
+ #reportContent{display:block!important}
+ #reportContent h2{font-size:16px;text-align:center;margin:0 0 8mm!important;color:#111}
+ .summary{margin:0 0 5mm!important;justify-content:space-between}
+ .sumitem{border:1px solid #555!important;background:#fff!important;border-radius:0!important;color:#111!important;padding:3mm 4mm!important;font-size:10pt}
+ .tablebox{overflow:visible!important;border:0!important}
+ table{width:100%!important;min-width:0!important;border-collapse:collapse!important;font-family:Tahoma,Arial,sans-serif!important;font-size:10pt!important}
+ th,td{border:1px solid #555!important;padding:3mm 2mm!important;text-align:center!important;color:#111!important;background:#fff!important}
+ th{font-weight:bold!important;background:#e9e9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="brandIcon">🚛</div><div><h1>سامانه یکپارچه حمل‌ونقل معدن زرین ماسه</h1><small>ثبت سرویس، وزن بار و گزارش کرایه حمل</small></div></div><div class="clock" id="today"></div></header>
+<nav class="toolbar no-print">
+<button class="tile t-blue active" data-view="home"><span class="ico">🏠</span>داشبورد اصلی</button>
+<button class="tile t-green" data-view="service"><span class="ico">📝</span>ثبت سرویس</button>
+<button class="tile t-purple" data-view="projects"><span class="ico">📁</span>پروژه‌ها</button>
+<button class="tile t-orange" data-view="trucks"><span class="ico">🚚</span>ماشین‌ها</button>
+<button class="tile t-cyan" data-view="report"><span class="ico">📊</span>گزارش پروژه</button>
+</nav>
+<section class="window active" id="homeWindow">
+ <div class="wtitle">◈ داشبورد مدیریتی <small>نمای کلی اطلاعات ثبت‌شده</small></div>
+ <div class="stats">
+  <div class="stat"><div class="symbol">🚛</div><small>ماشین‌های ثبت‌شده</small><b id="statTrucks">۰</b></div>
+  <div class="stat"><div class="symbol">📦</div><small>تعداد سرویس‌ها</small><b id="statServices">۰</b></div>
+  <div class="stat"><div class="symbol">📁</div><small>تعداد پروژه‌ها</small><b id="statProjects">۰</b></div>
+  <div class="stat"><div class="symbol">💰</div><small>جمع کرایه‌ها</small><b id="statFare">۰</b></div>
+ </div>
+ <div class="wtitle">⚡ دسترسی سریع <small>برای شروع، یکی از دکمه‌ها را انتخاب کنید</small></div>
+ <div class="toolbar" style="padding:0">
+  <button class="tile t-green" onclick="showView('service')"><span class="ico">✚</span>سرویس جدید</button>
+  <button class="tile t-purple" onclick="showView('projects')"><span class="ico">📂</span>تعریف پروژه</button>
+  <button class="tile t-orange" onclick="showView('trucks')"><span class="ico">🚛</span>ثبت ماشین</button>
+  <button class="tile t-cyan" onclick="showView('report')"><span class="ico">🖨️</span>چاپ گزارش</button>
+ </div>
+ <div class="wtitle" style="margin-top:13px">▤ آخرین سرویس‌های حمل بار</div>
+ <div class="tablebox"><table><thead><tr><th>پروژه</th><th>پلاک ماشین</th><th>راننده</th><th>وزن بار (تن)</th><th>کرایه (تومان)</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+</section>
+<section class="window" id="serviceWindow">
+ <div class="wtitle">📝 ثبت سرویس جدید <small>هر بار حمل، یک سرویس مستقل است</small></div>
+ <div class="formgrid">
+  <div class="field"><label>پروژه</label><select id="serviceProject"></select></div>
+  <div class="field"><label>تاریخ سرویس</label><input id="serviceDate" placeholder="مثلاً ۱۴۰۵/۰۱/۱۵"></div>
+  <div class="field"><label>شماره پلاک ماشین</label><select id="serviceTruck"></select></div>
+  <div class="field"><label>نام راننده</label><input id="serviceDriver" placeholder="نام راننده"></div>
+  <div class="field"><label>مشخصات بار</label><input id="serviceCargo" placeholder="نوع و مشخصات بار" required></div><div class="field"><label>وزن بار (تن) ـ الزامی</label><input id="serviceWeight" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="وزن دقیق بار به تن" required></div>
+  <div class="field"><label>مبلغ کرایه (تومان)</label><input id="serviceFare" inputmode="numeric" placeholder="مبلغ کرایه"></div>
+ </div><div class="note">پلاک ماشین را یک‌بار در بخش ماشین‌ها ثبت کنید تا در سرویس‌های بعدی قابل انتخاب باشد.</div>
+ <div class="actions"><button class="action a-green" id="saveService">✔ ثبت و ذخیره سرویس</button><button class="action a-blue" onclick="clearService()">پاک‌کردن ورودی‌ها</button></div>
+</section>
+<section class="window" id="projectsWindow">
+ <div class="wtitle">📁 تعریف پروژه <small>گزارش هر پروژه مستقل است</small></div>
+ <div class="formgrid"><div class="field"><label>نام پروژه جدید</label><input id="projectName" placeholder="نام پروژه را بنویسید"></div></div>
+ <div class="actions"><button class="action a-purple" id="addProject">＋ افزودن پروژه</button></div>
+ <div class="wtitle" style="margin-top:15px">فهرست پروژه‌ها</div><div class="projects" id="projectTiles"></div>
+</section>
+<section class="window" id="trucksWindow">
+ <div class="wtitle">🚚 ثبت مشخصات ماشین <small>پلاک‌ها برای استفاده مجدد ذخیره می‌شوند</small></div>
+ <div class="formgrid"><div class="field"><label>شماره پلاک</label><input id="truckPlate" placeholder="شماره پلاک"></div><div class="field"><label>نام راننده پیش‌فرض</label><input id="truckDriver" placeholder="نام راننده"></div></div>
+ <div class="actions"><button class="action a-orange" id="addTruck">＋ ذخیره ماشین</button></div>
+ <div class="wtitle" style="margin-top:15px">ماشین‌های ثبت‌شده</div><div class="tablebox"><table><thead><tr><th>ردیف</th><th>شماره پلاک</th><th>نام راننده</th></tr></thead><tbody id="truckRows"></tbody></table></div>
+</section>
+<section class="window" id="reportWindow">
+ <div class="wtitle">📊 گزارش و چاپ پروژه <small>خروجی خلاصه به تفکیک پلاک</small></div>
+ <div class="formgrid no-print"><div class="field"><label>انتخاب پروژه</label><select id="reportProject"></select></div></div>
+ <div id="reportContent"></div>
+ <div class="actions no-print"><button class="action a-blue" id="printReport">🖨️ چاپ برگه A4</button><button class="action a-green" id="shareReport">📤 ارسال گزارش به شبکه‌های اجتماعی</button></div>
+ <div class="note no-print">با دکمه ارسال، فهرست اشتراک‌گذاری گوشی باز می‌شود و می‌توانید پیام‌رسان یا شبکه اجتماعی موردنظر را انتخاب کنید.</div>
+</section>
+<footer class="footer">سامانه ثبت سرویس ماشین‌های حمل بار</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let db={projects:[],trucks:[],services:[]};
+let serverReady=false,saveQueue=Promise.resolve();
+const persist=()=>{if(!serverReady)return;const snapshot=JSON.stringify(db);saveQueue=saveQueue.then(async()=>{const r=await fetch('/api/haulage/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:snapshot});if(!r.ok)throw new Error('HTTP '+r.status);db=await r.json();refresh();}).catch(e=>{console.error(e);alert('ذخیره‌سازی روی سرور انجام نشد. اتصال شبکه را بررسی کنید.');});};
+async function initServerData(){try{const r=await fetch('/api/haulage/data',{cache:'no-store'});if(!r.ok)throw new Error('API unavailable');const remote=await r.json();const local=JSON.parse(localStorage.getItem('haulageDashboard')||'{"projects":[],"trucks":[],"services":[]}');const empty=!remote.projects.length&&!remote.trucks.length&&!remote.services.length;db=remote;serverReady=true;if(empty&&(local.projects.length||local.trucks.length||local.services.length))persist();else refresh();}catch(e){alert('ارتباط با پایگاه داده سرور برقرار نشد. برنامه را از آدرس سرور باز کنید؛ اجرای مستقیم index.html پشتیبانی نمی‌شود.');console.error(e);}}
+setInterval(async()=>{if(!serverReady)return;try{const r=await fetch('/api/haulage/data',{cache:'no-store'});if(!r.ok)return;db=await r.json();refresh();}catch(e){console.warn('Sync check failed',e);}},10000);
+const fa=n=>(Number(n)||0).toLocaleString('fa-IR');const cash=n=>fa(n)+' تومان';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const views={home:'homeWindow',service:'serviceWindow',projects:'projectsWindow',trucks:'trucksWindow',report:'reportWindow'};
+function showView(v){Object.entries(views).forEach(([k,id])=>$(id).classList.toggle('active',k===v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));refresh();}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function refresh(){
+ $('serviceProject').innerHTML=db.projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+ $('reportProject').innerHTML=db.projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+ $('serviceTruck').innerHTML=db.trucks.map(t=>'<option value="'+t.id+'">'+esc(t.plate)+'</option>').join('');
+ $('statTrucks').textContent=fa(db.trucks.length);$('statServices').textContent=fa(db.services.length);$('statProjects').textContent=fa(db.projects.length);$('statFare').textContent=fa(db.services.reduce((a,s)=>a+s.fare,0));
+ $('recentRows').innerHTML=db.services.slice(-5).reverse().map(s=>'<tr><td>'+esc(db.projects.find(p=>p.id===s.projectId)?.name||'—')+'</td><td>'+esc(s.plate)+'</td><td>'+esc(s.driver||'—')+'</td><td>'+fa(s.weight||0)+'</td><td>'+cash(s.fare)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">هنوز سرویسی ثبت نشده است.</td></tr>';
+ $('projectTiles').innerHTML=db.projects.map(p=>'<div class="project">📁 '+esc(p.name)+'<strong>'+fa(db.services.filter(s=>s.projectId===p.id).length)+' سرویس</strong></div>').join('')||'<div class="empty">هنوز پروژه‌ای تعریف نشده است.</div>';
+ $('truckRows').innerHTML=db.trucks.map((t,i)=>'<tr><td>'+fa(i+1)+'</td><td>'+esc(t.plate)+'</td><td>'+esc(t.driver||'—')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">ماشینی ثبت نشده است.</td></tr>';
+ renderReport();
+}
+$('addProject').onclick=()=>{let name=$('projectName').value.trim();if(!name)return alert('نام پروژه را وارد کنید.');db.projects.push({id:crypto.randomUUID(),name});$('projectName').value='';persist();refresh();};
+$('addTruck').onclick=()=>{let plate=$('truckPlate').value.trim();if(!plate)return alert('شماره پلاک را وارد کنید.');if(db.trucks.some(t=>t.plate===plate))return alert('این پلاک قبلاً ثبت شده است.');db.trucks.push({id:crypto.randomUUID(),plate,driver:$('truckDriver').value.trim()});$('truckPlate').value='';$('truckDriver').value='';persist();refresh();};
+$('saveService').onclick=()=>{let projectId=$('serviceProject').value,truck=db.trucks.find(t=>t.id===$('serviceTruck').value),fare=Number($('serviceFare').value.replace(/[^0-9]/g,'')),cargo=$('serviceCargo').value.trim();if(!projectId||!truck)return alert('ابتدا پروژه و ماشین را تعریف و انتخاب کنید.');if(!fare||!cargo||!Number.isFinite(weight)||weight<=0)return alert('مشخصات بار، وزن بار (بیشتر از صفر) و مبلغ کرایه را کامل کنید.');db.services.push({id:crypto.randomUUID(),projectId,truckId:truck.id,plate:truck.plate,driver:$('serviceDriver').value.trim()||truck.driver,date:$('serviceDate').value.trim(),cargo,weight,fare});persist();clearService();refresh();alert('سرویس با موفقیت ثبت شد.');};
+function clearService(){['serviceDriver','serviceCargo','serviceWeight','serviceFare'].forEach(id=>$(id).value='');}
+$('reportProject').onchange=renderReport;
+function reportData(){let id=$('reportProject').value||db.projects[0]?.id;if(!id)return null;let p=db.projects.find(x=>x.id===id),ss=db.services.filter(s=>s.projectId===id),g={};ss.forEach(s=>{g[s.plate]??={plate:s.plate,count:0,total:0};g[s.plate].count++;g[s.plate].weight=(g[s.plate].weight||0)+Number(s.weight||0);g[s.plate].total+=s.fare;});return {p,ss,rows:Object.values(g).sort((a,b)=>a.plate.localeCompare(b.plate,'fa')),total:ss.reduce((n,s)=>n+s.fare,0)};}
+function renderReport(){let d=reportData();if(!d){$('reportContent').innerHTML='<div class="empty">برای تهیه گزارش، ابتدا یک پروژه تعریف کنید.</div>';return;}
+$('reportContent').innerHTML='<h2 style="margin:8px 0 12px;text-align:center;font-size:15px">گزارش سرویس و کرایه پروژه: '+esc(d.p?.name||'')+'</h2><div class="summary"><div class="sumitem">تعداد کل سرویس‌ها: <b>'+fa(d.ss.length)+'</b></div><div class="sumitem">جمع کل کرایه: <b>'+cash(d.total)+'</b></div></div><div class="tablebox"><table><thead><tr><th>ردیف</th><th>شماره پلاک ماشین</th><th>تعداد سرویس</th><th>وزن کل (تن)</th><th>جمع کرایه (تومان)</th></tr></thead><tbody>'+d.rows.map((v,i)=>'<tr><td>'+fa(i+1)+'</td><td>'+esc(v.plate)+'</td><td>'+fa(v.count)+'</td><td>'+cash(v.total)+'</td></tr>').join('')+'</tbody></table></div>';}
+$('printReport').onclick=()=>window.print();
+$('shareReport').onclick=async()=>{let d=reportData();if(!d)return alert('ابتدا یک پروژه انتخاب کنید.');let lines=['گزارش سرویس‌های حمل بار','پروژه: '+d.p.name,'تعداد کل سرویس‌ها: '+fa(d.ss.length),'جمع کل کرایه: '+cash(d.total),'','پلاک | تعداد سرویس | وزن کل (تن) | جمع کرایه',...d.rows.map(r=>r.plate+' | '+fa(r.count)+' | '+fa(r.weight||0)+' | '+cash(r.total))];let text=lines.join('\n');if(navigator.share){try{await navigator.share({title:'گزارش پروژه '+d.p.name,text});}catch(e){if(e.name!=='AbortError')alert('اشتراک‌گذاری انجام نشد.');}}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('متن گزارش کپی شد؛ آن را در شبکه اجتماعی موردنظر جای‌گذاری کنید.');}else alert('اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.');};
+$('today').textContent='{{ today }}';$('serviceDate').value='{{ today }}';
+initServerData();
+
+</script></body></html>
