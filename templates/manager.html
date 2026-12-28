@@ -31,26 +31,17 @@
 <main class="manager-main">
   <section class="manager-hero">
     <div class="manager-toolbar">
-      <label>از تاریخ <input id="manager-range-start" type="text" inputmode="numeric" placeholder="۱۴۰۵-۰۱-۰۱" aria-label="تاریخ شروع گزارش"></label>
-      <label>تا تاریخ <input id="manager-range-end" type="text" inputmode="numeric" placeholder="۱۴۰۵-۰۱-۳۰" aria-label="تاریخ پایان گزارش"></label>
-      <button id="manager-range-run" type="button">گزارش بازه</button>
-      <button id="manager-range-print" type="button">چاپ گزارش</button>
-      <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
+      <label><span aria-hidden="true">📅</span>
       <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
       <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
     </div>
-      <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
-      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
-      <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
-    </div>
-
   </section>
   <section class="manager-kpis" id="manager-kpis">
     <article class="manager-kpi kpi-work"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">روزهای کاری</span><strong>—</strong><small>از روزهای ثبت‌شده</small><div class="kpi-progress"><i></i></div></article>
-    <article class="manager-kpi kpi-incoming"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h5l3 4v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4m12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">ورودی سیلو</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-incoming"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h5l3 4v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4m12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">فروش</span><strong>—</strong><small>تن</small></article>
     <article class="manager-kpi kpi-production"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h5v16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
-    <article class="manager-kpi kpi-diesel"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5M15 7h2l3 3v8a2 2 0 0 0 4 0v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
-    <article class="manager-kpi kpi-water"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-diesel"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5M15 7h2l3 3v8a2 2 0 0 0 4 0v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر</small></article>
+    <article class="manager-kpi kpi-water"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>لیتر</small></article>
     <article class="manager-kpi kpi-drilling"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2zM4 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article><article class="manager-kpi kpi-stock"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v11H3zM7 20v-6h10v6M7 9h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">دپوی موجود</span><strong id="manager-stock-card">—</strong><small>تن · تولید منهای فروش</small></article>
   </section>
   <section class="manager-panel manager-chart-panel">
