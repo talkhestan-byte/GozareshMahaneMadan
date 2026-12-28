@@ -162,8 +162,8 @@ function applyOperatorPermissions(){
   }
   if(tab==='daily'&&panel&&p['daily.edit']===false){/* daily create remains available; edit of existing dates is enforced by server */}
  });
- const first=document.querySelector('.sidebar .nav:not([hidden])');
- if(first&&!document.querySelector('.sidebar .nav.active:not([hidden])'))first.click();
+ const first=document.querySelector('.sidebar button.nav:not([hidden])');
+ if(first&&!document.querySelector('.sidebar button.nav.active:not([hidden])'))first.click();
 }
 applyOperatorPermissions();
 
