@@ -163,26 +163,6 @@ async function loadUserPermissions(){
 }
 loadUserPermissions();
 
-/* Manager forms use JSON/fetch so API errors never replace the dashboard with raw JSON. */
-(function(){
- const settingsForm=document.getElementById('manager-settings-form');
- settingsForm?.addEventListener('submit',async e=>{
-  e.preventDefault();const button=settingsForm.querySelector('button[type="submit"]');if(button)button.disabled=true;
-  const status=document.getElementById('manager-settings-status');
-  try{const r=await fetch('/settings',{method:'POST',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},body:new FormData(settingsForm)});const d=await r.json();if(!r.ok)throw new Error(d.detail||'ذخیره تنظیمات انجام نشد.');if(status)status.textContent=d.message||'تنظیمات ذخیره شد.';await settings();await applyOperatorVisibility();if(typeof showAdminDialog==='function')showAdminDialog('ذخیره تنظیمات',d.message||'تنظیمات با موفقیت ذخیره شد.','success');}
-  catch(err){if(status)status.textContent=err.message;if(typeof showAdminDialog==='function')showAdminDialog('خطا در ذخیره تنظیمات',err.message,'error');}
-  finally{if(button)button.disabled=false;}
- });
- const userForm=document.getElementById('manager-create-user-form');
- userForm?.addEventListener('submit',async e=>{
-  e.preventDefault();const button=userForm.querySelector('button[type="submit"]');if(button)button.disabled=true;
-  try{const r=await fetch('/api/users/create',{method:'POST',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},body:new FormData(userForm)});const d=await r.json();if(!r.ok)throw new Error(d.detail||'ایجاد کاربر انجام نشد.');userForm.reset();if(typeof showAdminDialog==='function')showAdminDialog('ایجاد کاربر',d.message||'کاربر ایجاد شد.','success');if(typeof loadUserPermissions==='function')await loadUserPermissions();}
-  catch(err){if(typeof showAdminDialog==='function')showAdminDialog('خطا در ایجاد کاربر',err.message,'error');else alert(err.message);}
-  finally{if(button)button.disabled=false;}
- });
-})();
-
-
 function applyOperatorPermissions(){
  const p=window.MINE_PERMISSIONS||{};
  const map={dashboard:'dashboard.view',analytics:'analytics.view',daily:'daily.view',delivery:'delivery.view',drilling:'drilling.view',events:'events.view',cadastral:'cadastral.view'};
