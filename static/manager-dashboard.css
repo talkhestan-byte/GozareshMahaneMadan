@@ -365,3 +365,63 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
   .manager-admin-form button{justify-self:stretch}
   .manager-permission-grid,.permission-grid{grid-template-columns:1fr!important}
 }
+
+
+/* Final compact settings layout: labels beside inputs, not stacked. */
+.manager-admin-body .manager-admin-form:not(#manager-permission-editor){
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:7px 12px!important;
+ align-items:center!important;
+ padding:9px!important;
+}
+.manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"])){
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 118px!important;
+ align-items:center!important;
+ gap:7px!important;
+ min-width:0!important;
+ font-size:10px!important;
+ line-height:1.45!important;
+}
+.manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"]))>input,
+.manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"]))>select{
+ width:118px!important;
+ max-width:100%!important;
+ height:29px!important;
+ min-height:29px!important;
+ padding:3px 6px!important;
+ font-size:10px!important;
+}
+.manager-admin-body .manager-admin-form>h3{grid-column:1/-1!important;margin:2px 0!important}
+.manager-admin-body .manager-admin-form>button{
+ justify-self:start!important;
+ min-width:0!important;
+ min-height:29px!important;
+ height:29px!important;
+ padding:3px 10px!important;
+ font-size:10px!important;
+ border-radius:6px!important;
+}
+.manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"])){
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 118px!important;
+ align-items:center!important;
+ gap:7px!important;
+ font-size:10px!important;
+}
+.manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"]))>input{
+ width:118px!important;height:29px!important;min-height:29px!important;padding:3px 6px!important;font-size:10px!important;
+}
+.manager-form-status{font-size:10px!important;color:#b9dfa4!important;align-self:center;min-width:0}
+.manager-admin button{cursor:pointer}
+.manager-admin button:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){
+ .manager-admin-body .manager-admin-form:not(#manager-permission-editor){grid-template-columns:1fr!important;gap:6px!important}
+ .manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"])){grid-template-columns:minmax(0,1fr) minmax(95px,118px)!important}
+ .manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"]))>input,
+ .manager-admin-body .manager-admin-form:not(#manager-permission-editor)>label:not(:has(input[type="checkbox"]))>select{width:100%!important}
+ .manager-admin-body .manager-user-edit{grid-template-columns:1fr!important}
+ .manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"])){grid-template-columns:minmax(0,1fr) minmax(95px,118px)!important}
+ .manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"]))>input{width:100%!important}
+}
