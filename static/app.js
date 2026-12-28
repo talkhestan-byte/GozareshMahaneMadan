@@ -130,7 +130,7 @@ const permissionLabels={
 'delivery.view':'مشاهده سوخت و آب','delivery.create':'ثبت سوخت و آب',
 'drilling.view':'مشاهده حفاری','drilling.create':'ثبت حفاری',
 'events.view':'مشاهده آزمایش و آتشباری','events.create':'ثبت آزمایش و آتشباری',
-'cadastral.view':'مشاهده کاداستر و دپو','cadastral.create':'ثبت کاداستر و دپو','cadastral.edit':'ویرایش کاداستر تا یک ماه گذشته'};
+'cadastral.view':'مشاهده کاداستر و دپو','cadastral.create':'ثبت کاداستر و دپو','cadastral.edit':'ویرایش کاداستر تا یک ماه گذشته', 'haulage.view':'مشاهده حمل‌ونقل','haulage.service.create':'ثبت سرویس حمل','haulage.service.edit':'ویرایش سرویس حمل','haulage.truck.manage':'مدیریت ماشین‌های حمل','haulage.project.manage':'مدیریت پروژه‌های حمل','haulage.report.view':'مشاهده گزارش حمل','haulage.report.print':'چاپ گزارش حمل'};
 async function loadUserPermissions(){
  const host=$('#users-list');if(!host)return;
  const r=await fetch('/api/users');if(!r.ok)return;
