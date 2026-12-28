@@ -510,15 +510,24 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
 async def set_user_permissions(req:Request,uid:int):
  require(req,True)
  data=await req.json()
- allowed={k:bool(data.get(k,False)) for k in PERMISSION_LABELS}
+ if not isinstance(data,dict): raise HTTPException(400,'ساختار مجوزها نامعتبر است')
  c=conn()
- target=c.execute('SELECT role FROM users WHERE id=?',(uid,)).fetchone()
- if not target:
-  c.close();raise HTTPException(404,'کاربر پیدا نشد')
- if target['role']=='manager':
-  c.close();raise HTTPException(400,'سطح دسترسی مدیر قابل تغییر نیست')
- c.execute('INSERT INTO user_permissions(user_id,permissions) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET permissions=excluded.permissions',(uid,json.dumps(allowed,ensure_ascii=False)))
- c.commit();c.close()
+ try:
+  target=c.execute('SELECT role FROM users WHERE id=?',(uid,)).fetchone()
+  if not target: raise HTTPException(404,'کاربر پیدا نشد')
+  if target['role']=='manager': raise HTTPException(400,'سطح دسترسی مدیر قابل تغییر نیست')
+  existing=c.execute('SELECT permissions FROM user_permissions WHERE user_id=?',(uid,)).fetchone()
+  try: allowed=json.loads(existing['permissions']) if existing else {}
+  except Exception: allowed={}
+  if not isinstance(allowed,dict): allowed={}
+  # Merge submitted keys only; omitted permissions retain their current/default state.
+  for key in PERMISSION_LABELS:
+   if key in data: allowed[key]=bool(data[key])
+   elif key not in allowed: allowed[key]=not key.startswith('haulage.')
+  c.execute('INSERT INTO user_permissions(user_id,permissions) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET permissions=excluded.permissions',(uid,json.dumps(allowed,ensure_ascii=False)))
+  c.commit()
+ finally:
+  c.close()
  return {'ok':True,'permissions':allowed}
 
 
