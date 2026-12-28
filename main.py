@@ -441,6 +441,32 @@ def summary(req:Request,month:str=''):
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(start,))[0]['balance']
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+@app.get('/api/available-months')
+def available_months(req:Request):
+ require(req)
+ c=conn()
+ try:
+  found=set()
+  current=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+  found.add(current)
+  for table in ('daily','deliveries','drilling','events','haulage_services'):
+   try: values=c.execute(f"SELECT DISTINCT day FROM {table} WHERE day IS NOT NULL AND day<>''").fetchall()
+   except sqlite3.OperationalError: values=[]
+   for row in values:
+    try: found.add(jdatetime.date.fromgregorian(date=date.fromisoformat(str(row['day'])[:10])).strftime('%Y-%m'))
+    except Exception: pass
+  for table,column in (('cadastral','month'),('monthly_electricity','month')):
+   try: values=c.execute(f"SELECT DISTINCT {column} AS month FROM {table} WHERE {column} IS NOT NULL AND {column}<>''").fetchall()
+   except sqlite3.OperationalError: values=[]
+   for row in values:
+    value=str(row['month'])[:7]
+    try:
+     y,m=map(int,value.split('-'))
+     if 1300<=y<=1600 and 1<=m<=12 and value<=current: found.add(value)
+    except Exception: pass
+  return {'current_month':current,'months':sorted((x for x in found if x<=current),reverse=True)}
+ finally: c.close()
+
 @app.get('/api/clock')
 def server_clock(req:Request):
  require(req)
