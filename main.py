@@ -42,7 +42,7 @@ def init():
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS haulage_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE);
  CREATE TABLE IF NOT EXISTS haulage_trucks(id TEXT PRIMARY KEY,plate TEXT NOT NULL UNIQUE,driver TEXT DEFAULT '');
- CREATE TABLE IF NOT EXISTS haulage_services(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,truck_id TEXT NOT NULL,plate TEXT NOT NULL,driver TEXT DEFAULT '',day TEXT NOT NULL,cargo TEXT NOT NULL,weight REAL NOT NULL CHECK(weight>0),fare REAL NOT NULL DEFAULT 0,FOREIGN KEY(project_id) REFERENCES haulage_projects(id),FOREIGN KEY(truck_id) REFERENCES haulage_trucks(id));
+ CREATE TABLE IF NOT EXISTS haulage_services(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,truck_id TEXT NOT NULL,plate TEXT NOT NULL,driver TEXT DEFAULT '',day TEXT NOT NULL,cargo TEXT NOT NULL,weight REAL NOT NULL CHECK(weight>=0),fare REAL NOT NULL DEFAULT 0,FOREIGN KEY(project_id) REFERENCES haulage_projects(id),FOREIGN KEY(truck_id) REFERENCES haulage_trucks(id));
  CREATE INDEX IF NOT EXISTS idx_haulage_services_day ON haulage_services(day);
  CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
  ''')
@@ -482,10 +482,6 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points.append({'label':b['label'],'production':round(b['production'],3) if b['has_daily'] else None,'sales':round(b['sales'],3) if b['has_daily'] else None,'incoming':round(b['incoming'],3) if b['has_daily'] else None,'electricity':round(b['electricity'],3) if b['has_electricity'] else None,'diesel':round(b['diesel'],3) if b['has_diesel'] else None,'water':round(b['water'],3) if b['has_water'] else None})
  return {'mode':mode,'period':str(year),'points':points}
 
-if __name__ == '__main__':
-    import uvicorn
-    uvicorn.run(app, host='0.0.0.0', port=int(os.environ.get('MINE_REPORT_PORT','8090')), reload=False)
-
 @app.post('/users/{uid}/permissions')
 async def set_user_permissions(req:Request,uid:int):
  require(req,True)
@@ -528,7 +524,6 @@ def init_haulage():
       try: day=jdate(rawday)
       except Exception: day=date.today().isoformat()
       weight=float(s.get('weight') or 0)
-      if weight<=0: weight=1.0
       c.execute("INSERT OR IGNORE INTO haulage_services(id,project_id,truck_id,plate,driver,day,cargo,weight,fare) VALUES(?,?,?,?,?,?,?,?,?)",(str(s.get('id')),pid,tid,str(s.get('plate','')),str(s.get('driver','')),day,str(s.get('cargo','')),weight,float(s.get('fare') or 0)))
     c.execute("INSERT INTO settings(key,value) VALUES('haulage_legacy_migrated','1')")
     old.close()
@@ -559,7 +554,7 @@ def get_haulage_data(req:Request):
 
 @app.put('/api/haulage/data')
 async def save_haulage_data(req:Request):
- u=require_access(req,'haulage.service.create')
+ u=require_access(req,'haulage.view')
  data=await req.json()
  if not isinstance(data,dict): raise HTTPException(400,'ساختار اطلاعات حمل نامعتبر است')
  c=conn()
@@ -567,13 +562,14 @@ async def save_haulage_data(req:Request):
   c.execute('BEGIN IMMEDIATE')
   for p in data.get('projects',[]):
    if not p.get('id') or not str(p.get('name','')).strip(): raise HTTPException(400,'نام پروژه حمل الزامی است')
-   if not has_permission(u,'haulage.project.manage'): raise HTTPException(403,'مجوز مدیریت پروژه حمل لازم است')
-   c.execute("INSERT INTO haulage_projects(id,name) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name",(str(p['id']),str(p['name']).strip()))
+   if has_permission(u,'haulage.project.manage'):
+    c.execute("INSERT INTO haulage_projects(id,name) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name",(str(p['id']),str(p['name']).strip()))
   for t in data.get('trucks',[]):
    if not t.get('id') or not str(t.get('plate','')).strip(): raise HTTPException(400,'پلاک ماشین الزامی است')
-   if not has_permission(u,'haulage.truck.manage'): raise HTTPException(403,'مجوز مدیریت ماشین حمل لازم است')
-   c.execute("INSERT INTO haulage_trucks(id,plate,driver) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET plate=excluded.plate,driver=excluded.driver",(str(t['id']),str(t['plate']).strip(),str(t.get('driver','')).strip()))
+   if has_permission(u,'haulage.truck.manage'):
+    c.execute("INSERT INTO haulage_trucks(id,plate,driver) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET plate=excluded.plate,driver=excluded.driver",(str(t['id']),str(t['plate']).strip(),str(t.get('driver','')).strip()))
   for s in data.get('services',[]):
+   if not (has_permission(u,'haulage.service.create') or has_permission(u,'haulage.service.edit')): break
    if not s.get('id'): raise HTTPException(400,'شناسه سرویس الزامی است')
    weight=float(s.get('weight') or 0); fare=float(s.get('fare') or 0)
    if weight<=0 or fare<0: raise HTTPException(400,'وزن بار باید بیشتر از صفر و کرایه نامنفی باشد')
@@ -583,6 +579,9 @@ async def save_haulage_data(req:Request):
    c.execute("""INSERT INTO haulage_services(id,project_id,truck_id,plate,driver,day,cargo,weight,fare) VALUES(?,?,?,?,?,?,?,?,?)
    ON CONFLICT(id) DO UPDATE SET project_id=excluded.project_id,truck_id=excluded.truck_id,plate=excluded.plate,driver=excluded.driver,day=excluded.day,cargo=excluded.cargo,weight=excluded.weight,fare=excluded.fare""",(str(s['id']),pid,tid,str(s.get('plate','')),str(s.get('driver','')),day,str(s.get('cargo','')).strip(),weight,fare))
   c.commit()
+ except:
+  c.rollback()
+  raise
  finally:c.close()
  return get_haulage_data(req)
 
@@ -599,3 +598,8 @@ def haulage_summary(req:Request,month:str=''):
   projects=[dict(x) for x in c.execute("SELECT p.name,COUNT(s.id) services,COALESCE(SUM(s.fare),0) fare FROM haulage_projects p LEFT JOIN haulage_services s ON s.project_id=p.id AND s.day>=? AND s.day<? GROUP BY p.id,p.name ORDER BY p.name",(start,end))]
   return {'month':month,'services':r['services'],'trucks':r['trucks'],'weight':r['weight'],'fare':r['fare'],'projects':projects}
  finally:c.close()
+
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run(app, host='0.0.0.0', port=int(os.environ.get('MINE_REPORT_PORT','8090')), reload=False)
