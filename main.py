@@ -40,6 +40,11 @@ def init():
  CREATE TABLE IF NOT EXISTS monthly_electricity(month TEXT PRIMARY KEY,kwh REAL NOT NULL DEFAULT 0,note TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS drilling(id INTEGER PRIMARY KEY,day TEXT NOT NULL,holes TEXT NOT NULL,meters REAL NOT NULL DEFAULT 0,workers INTEGER NOT NULL DEFAULT 0,part_time REAL NOT NULL DEFAULT 0,leave_count INTEGER NOT NULL DEFAULT 0,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS haulage_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE);
+ CREATE TABLE IF NOT EXISTS haulage_trucks(id TEXT PRIMARY KEY,plate TEXT NOT NULL UNIQUE,driver TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS haulage_services(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,truck_id TEXT NOT NULL,plate TEXT NOT NULL,driver TEXT DEFAULT '',day TEXT NOT NULL,cargo TEXT NOT NULL,weight REAL NOT NULL CHECK(weight>0),fare REAL NOT NULL DEFAULT 0,FOREIGN KEY(project_id) REFERENCES haulage_projects(id),FOREIGN KEY(truck_id) REFERENCES haulage_trucks(id));
+ CREATE INDEX IF NOT EXISTS idx_haulage_services_day ON haulage_services(day);
+ CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
  ''')
  for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','1'),('show_analytics','1')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
  if not c.execute('SELECT 1 FROM users').fetchone():
@@ -65,7 +70,10 @@ PERMISSION_LABELS={
  'delivery.view':'مشاهده سوخت و آب','delivery.create':'ثبت سوخت و آب',
  'drilling.view':'مشاهده حفاری','drilling.create':'ثبت حفاری',
  'events.view':'مشاهده آزمایش و آتشباری','events.create':'ثبت آزمایش و آتشباری',
- 'cadastral.view':'مشاهده کاداستر','cadastral.create':'ثبت کاداستر','cadastral.edit':'ویرایش کاداستر تا یک ماه گذشته'
+ 'cadastral.view':'مشاهده کاداستر','cadastral.create':'ثبت کاداستر','cadastral.edit':'ویرایش کاداستر تا یک ماه گذشته',
+ 'haulage.view':'مشاهده حمل‌ونقل','haulage.service.create':'ثبت سرویس حمل','haulage.service.edit':'ویرایش سرویس حمل',
+ 'haulage.truck.manage':'مدیریت ماشین‌های حمل','haulage.project.manage':'مدیریت پروژه‌های حمل',
+ 'haulage.report.view':'مشاهده گزارش حمل','haulage.report.print':'چاپ گزارش حمل'
 }
 def user_permissions(uid):
  r=rows('SELECT permissions FROM user_permissions WHERE user_id=?',(uid,))
@@ -492,3 +500,102 @@ async def set_user_permissions(req:Request,uid:int):
  c.execute('INSERT INTO user_permissions(user_id,permissions) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET permissions=excluded.permissions',(uid,json.dumps(allowed,ensure_ascii=False)))
  c.commit();c.close()
  return {'ok':True,'permissions':allowed}
+
+
+# --- Integrated haulage module (protected by the mine application's session) ---
+def init_haulage():
+ c=conn()
+ try:
+  c.executescript("""
+  CREATE TABLE IF NOT EXISTS haulage_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE);
+  CREATE TABLE IF NOT EXISTS haulage_trucks(id TEXT PRIMARY KEY,plate TEXT NOT NULL UNIQUE,driver TEXT DEFAULT '');
+  CREATE TABLE IF NOT EXISTS haulage_services(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,truck_id TEXT NOT NULL,plate TEXT NOT NULL,driver TEXT DEFAULT '',day TEXT NOT NULL,cargo TEXT NOT NULL,weight REAL NOT NULL CHECK(weight>0),fare REAL NOT NULL DEFAULT 0,FOREIGN KEY(project_id) REFERENCES haulage_projects(id),FOREIGN KEY(truck_id) REFERENCES haulage_trucks(id));
+  CREATE INDEX IF NOT EXISTS idx_haulage_services_day ON haulage_services(day);
+  CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
+  """)
+  legacy=DATA/'haulage.sqlite3'
+  if legacy.exists() and not c.execute("SELECT 1 FROM settings WHERE key='haulage_legacy_migrated'").fetchone():
+   try:
+    old=sqlite3.connect(legacy); row=old.execute("SELECT payload FROM app_state WHERE id=1").fetchone(); payload=json.loads(row[0]) if row else {}
+    for p in payload.get('projects',[]):
+     c.execute("INSERT OR IGNORE INTO haulage_projects(id,name) VALUES(?,?)",(str(p.get('id')),str(p.get('name','پروژه بدون نام'))))
+    for t in payload.get('trucks',[]):
+     c.execute("INSERT OR IGNORE INTO haulage_trucks(id,plate,driver) VALUES(?,?,?)",(str(t.get('id')),str(t.get('plate','')),str(t.get('driver',''))))
+    for s in payload.get('services',[]):
+     pid=str(s.get('projectId','')); tid=str(s.get('truckId',''))
+     if c.execute("SELECT 1 FROM haulage_projects WHERE id=?",(pid,)).fetchone() and c.execute("SELECT 1 FROM haulage_trucks WHERE id=?",(tid,)).fetchone():
+      rawday=normalize_digits(s.get('date',''))
+      try: day=jdate(rawday)
+      except Exception: day=date.today().isoformat()
+      weight=float(s.get('weight') or 0)
+      if weight<=0: weight=1.0
+      c.execute("INSERT OR IGNORE INTO haulage_services(id,project_id,truck_id,plate,driver,day,cargo,weight,fare) VALUES(?,?,?,?,?,?,?,?,?)",(str(s.get('id')),pid,tid,str(s.get('plate','')),str(s.get('driver','')),day,str(s.get('cargo','')),weight,float(s.get('fare') or 0)))
+    c.execute("INSERT INTO settings(key,value) VALUES('haulage_legacy_migrated','1')")
+    old.close()
+   except Exception as exc:
+    c.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('haulage_migration_error',?)",(str(exc)[:500],))
+  c.commit()
+ finally: c.close()
+init_haulage()
+
+@app.get('/haulage',response_class=HTMLResponse)
+def haulage_page(req:Request):
+ u=require_access(req,'haulage.view')
+ today=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y/%m/%d')
+ return templates.TemplateResponse('haulage.html',{'request':req,'user':u,'today':today})
+
+@app.get('/api/haulage/data')
+def get_haulage_data(req:Request):
+ require_access(req,'haulage.view')
+ c=conn()
+ try:
+  projects=[dict(x) for x in c.execute("SELECT id,name FROM haulage_projects ORDER BY name")]
+  trucks=[dict(x) for x in c.execute("SELECT id,plate,driver FROM haulage_trucks ORDER BY plate")]
+  services=[]
+  for x in c.execute("SELECT * FROM haulage_services ORDER BY day,id"):
+   services.append({'id':x['id'],'projectId':x['project_id'],'truckId':x['truck_id'],'plate':x['plate'],'driver':x['driver'],'date':jshow(x['day']),'cargo':x['cargo'],'weight':x['weight'],'fare':x['fare']})
+  return {'projects':projects,'trucks':trucks,'services':services}
+ finally:c.close()
+
+@app.put('/api/haulage/data')
+async def save_haulage_data(req:Request):
+ u=require_access(req,'haulage.service.create')
+ data=await req.json()
+ if not isinstance(data,dict): raise HTTPException(400,'ساختار اطلاعات حمل نامعتبر است')
+ c=conn()
+ try:
+  c.execute('BEGIN IMMEDIATE')
+  for p in data.get('projects',[]):
+   if not p.get('id') or not str(p.get('name','')).strip(): raise HTTPException(400,'نام پروژه حمل الزامی است')
+   if not has_permission(u,'haulage.project.manage'): raise HTTPException(403,'مجوز مدیریت پروژه حمل لازم است')
+   c.execute("INSERT INTO haulage_projects(id,name) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name",(str(p['id']),str(p['name']).strip()))
+  for t in data.get('trucks',[]):
+   if not t.get('id') or not str(t.get('plate','')).strip(): raise HTTPException(400,'پلاک ماشین الزامی است')
+   if not has_permission(u,'haulage.truck.manage'): raise HTTPException(403,'مجوز مدیریت ماشین حمل لازم است')
+   c.execute("INSERT INTO haulage_trucks(id,plate,driver) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET plate=excluded.plate,driver=excluded.driver",(str(t['id']),str(t['plate']).strip(),str(t.get('driver','')).strip()))
+  for s in data.get('services',[]):
+   if not s.get('id'): raise HTTPException(400,'شناسه سرویس الزامی است')
+   weight=float(s.get('weight') or 0); fare=float(s.get('fare') or 0)
+   if weight<=0 or fare<0: raise HTTPException(400,'وزن بار باید بیشتر از صفر و کرایه نامنفی باشد')
+   pid=str(s.get('projectId','')); tid=str(s.get('truckId',''))
+   if not c.execute("SELECT 1 FROM haulage_projects WHERE id=?",(pid,)).fetchone() or not c.execute("SELECT 1 FROM haulage_trucks WHERE id=?",(tid,)).fetchone(): raise HTTPException(400,'پروژه یا ماشین انتخاب‌شده معتبر نیست')
+   day=jdate(str(s.get('date','')))
+   c.execute("""INSERT INTO haulage_services(id,project_id,truck_id,plate,driver,day,cargo,weight,fare) VALUES(?,?,?,?,?,?,?,?,?)
+   ON CONFLICT(id) DO UPDATE SET project_id=excluded.project_id,truck_id=excluded.truck_id,plate=excluded.plate,driver=excluded.driver,day=excluded.day,cargo=excluded.cargo,weight=excluded.weight,fare=excluded.fare""",(str(s['id']),pid,tid,str(s.get('plate','')),str(s.get('driver','')),day,str(s.get('cargo','')).strip(),weight,fare))
+  c.commit()
+ finally:c.close()
+ return get_haulage_data(req)
+
+@app.get('/api/haulage/summary')
+def haulage_summary(req:Request,month:str=''):
+ require_access(req,'haulage.report.view')
+ month=normalize_digits(month or jdatetime.date.today().strftime('%Y-%m'))
+ try:
+  y,m=map(int,month.split('-')); start=jdatetime.date(y,m,1).togregorian().isoformat(); nxt=jdatetime.date(y+1,1,1) if m==12 else jdatetime.date(y,m+1,1); end=nxt.togregorian().isoformat()
+ except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
+ c=conn()
+ try:
+  r=c.execute("SELECT COUNT(*) services,COUNT(DISTINCT truck_id) trucks,COALESCE(SUM(weight),0) weight,COALESCE(SUM(fare),0) fare FROM haulage_services WHERE day>=? AND day<?",(start,end)).fetchone()
+  projects=[dict(x) for x in c.execute("SELECT p.name,COUNT(s.id) services,COALESCE(SUM(s.fare),0) fare FROM haulage_projects p LEFT JOIN haulage_services s ON s.project_id=p.id AND s.day>=? AND s.day<? GROUP BY p.id,p.name ORDER BY p.name",(start,end))]
+  return {'month':month,'services':r['services'],'trucks':r['trucks'],'weight':r['weight'],'fare':r['fare'],'projects':projects}
+ finally:c.close()
