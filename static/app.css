@@ -919,3 +919,20 @@ body.login-bg{
 /* Keep a precise 6px gap between the transport button and the black/golden company plaque. */
 .sidebar:after{margin-top:-1px!important}
 @media(max-width:760px){.sidebar:after{margin-top:0!important}}
+
+/* Compact haulage metric: keep large totals inside the card. */
+#dashboard .metric-haulage{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;min-width:0!important;
+ padding:8px 6px!important;overflow:hidden!important;text-align:center!important;
+}
+#dashboard .metric-haulage .metric-icon{font-size:clamp(22px,3vw,34px)!important;line-height:1.1!important;margin:0!important}
+#dashboard .metric-haulage .metric-label{display:block!important;width:100%!important;max-width:100%!important;
+ font-size:clamp(11px,1.05vw,14px)!important;line-height:1.25!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;margin:0!important}
+#dashboard .metric-haulage strong{display:block!important;width:100%!important;max-width:100%!important;
+ font-size:clamp(12px,1.35vw,17px)!important;line-height:1.2!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;margin:0!important}
+#dashboard .metric-haulage small{display:block!important;width:100%!important;max-width:100%!important;
+ font-size:clamp(10px,.95vw,12px)!important;line-height:1.25!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;margin:0!important}
