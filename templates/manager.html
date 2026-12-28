@@ -106,6 +106,24 @@
         loadUsers();
       })();
       </script>
+      <h3>مجوزهای دسترسی ماژول حمل‌ونقل</h3>
+      <div id="manager-permission-editor" class="manager-admin-form"><p class="hint">در حال دریافت مجوزها...</p></div>
+      <script>
+      (function(){
+        const host=document.getElementById('manager-permission-editor');if(!host)return;
+        const labels={'haulage.view':'مشاهده سامانه حمل‌ونقل','haulage.service.create':'ثبت سرویس حمل','haulage.service.edit':'ویرایش سرویس حمل','haulage.truck.manage':'مدیریت ماشین‌های حمل','haulage.project.manage':'مدیریت پروژه‌های حمل','haulage.report.view':'مشاهده گزارش و هزینه حمل','haulage.report.print':'چاپ گزارش حمل'};
+        async function load(){
+          try{
+            const r=await fetch('/api/users',{cache:'no-store'}),users=await r.json();if(!r.ok)throw new Error(users.detail||'دریافت کاربران ناموفق بود');
+            const ops=users.filter(u=>u.role==='operator');
+            if(!ops.length){host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';return;}
+            host.innerHTML=ops.map(u=>'<form class="haulage-permissions" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>'+String(u.username).replace(/[&<>"]/g,'')+'</b><div class="permission-grid">'+Object.entries(labels).map(([k,v])=>'<label><input type="checkbox" data-key="'+k+'" '+(u.permissions?.[k]?'checked':'')+'> '+v+'</label>').join('')+'</div><button type="submit">ذخیره مجوزها</button><span class="perm-status" role="status"></span></form>').join('');
+            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const data={};f.querySelectorAll('[data-key]').forEach(x=>data[x.dataset.key]=x.checked);const status=f.querySelector('.perm-status');try{const response=await fetch('/users/'+f.dataset.uid+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');status.textContent='مجوزها ذخیره شد';}catch(err){status.textContent=err.message;}}));
+          }catch(err){host.textContent=err.message;}
+        }
+        load();
+      })();
+      </script>
     </div>
   </details>
 </main>
