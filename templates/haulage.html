@@ -1,16 +1,3 @@
-/* Unified operation feedback: successful server-confirmed writes and native form redirects. */
-function showActionFeedback(message,kind='success'){
- let box=document.getElementById('action-feedback');
- if(!box){box=document.createElement('div');box.id='action-feedback';box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.style.cssText='position:fixed;z-index:99999;bottom:18px;left:18px;max-width:min(92vw,460px);padding:12px 18px;border-radius:10px;background:#176b45;color:#fff;box-shadow:0 4px 18px #0004;font: bold 13px Tahoma;';document.body.appendChild(box);}
- box.style.background=kind==='error'?'#a52b2b':'#176b45';box.textContent=message;box.hidden=false;clearTimeout(window.__actionFeedbackTimer);window.__actionFeedbackTimer=setTimeout(()=>{box.hidden=true;},5000);
-}
-(function(){
- const pending=sessionStorage.getItem('mine.pending-action');
- if(pending){sessionStorage.removeItem('mine.pending-action');showActionFeedback(pending+' با موفقیت انجام شد.');}
- document.addEventListener('submit',e=>{const f=e.target;if(f instanceof HTMLFormElement&&(f.method||'get').toLowerCase()==='post'){const label=f.querySelector('button[type="submit"],button:not([type])')?.textContent?.trim()||'ثبت اطلاعات';sessionStorage.setItem('mine.pending-action',label.replace(/[✔✓＋]/g,'').trim());}},true);
- const original=window.fetch.bind(window);
- window.fetch=async(...args)=>{const response=await original(...args);const init=args[1]||{};const method=String(init.method||'GET').toUpperCase();if(['POST','PUT','PATCH','DELETE'].includes(method)){if(response.ok){let msg='عملیات با موفقیت در سرور ذخیره شد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();if(data.message)msg=data.message;}}catch(_){}showActionFeedback(msg);}else{let msg='عملیات انجام نشد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();msg=data.detail||data.message||msg;}}catch(_){}showActionFeedback(msg,'error');}}return response;};
-})();
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -125,6 +112,19 @@ function showActionFeedback(message,kind='success'){
 <footer class="footer">حمل و نقل</footer>
 </main>
 <script>
+/* Unified operation feedback: successful server-confirmed writes and native form redirects. */
+function showActionFeedback(message,kind='success'){
+ let box=document.getElementById('action-feedback');
+ if(!box){box=document.createElement('div');box.id='action-feedback';box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.style.cssText='position:fixed;z-index:99999;bottom:18px;left:18px;max-width:min(92vw,460px);padding:12px 18px;border-radius:10px;background:#176b45;color:#fff;box-shadow:0 4px 18px #0004;font: bold 13px Tahoma;';document.body.appendChild(box);}
+ box.style.background=kind==='error'?'#a52b2b':'#176b45';box.textContent=message;box.hidden=false;clearTimeout(window.__actionFeedbackTimer);window.__actionFeedbackTimer=setTimeout(()=>{box.hidden=true;},5000);
+}
+(function(){
+ const pending=sessionStorage.getItem('mine.pending-action');
+ if(pending){sessionStorage.removeItem('mine.pending-action');showActionFeedback(pending+' با موفقیت انجام شد.');}
+ document.addEventListener('submit',e=>{const f=e.target;if(f instanceof HTMLFormElement&&(f.method||'get').toLowerCase()==='post'){const label=f.querySelector('button[type="submit"],button:not([type])')?.textContent?.trim()||'ثبت اطلاعات';sessionStorage.setItem('mine.pending-action',label.replace(/[✔✓＋]/g,'').trim());}},true);
+ const original=window.fetch.bind(window);
+ window.fetch=async(...args)=>{const response=await original(...args);const init=args[1]||{};const method=String(init.method||'GET').toUpperCase();if(['POST','PUT','PATCH','DELETE'].includes(method)){if(response.ok){let msg='عملیات با موفقیت در سرور ذخیره شد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();if(data.message)msg=data.message;}}catch(_){}showActionFeedback(msg);}else{let msg='عملیات انجام نشد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();msg=data.detail||data.message||msg;}}catch(_){}showActionFeedback(msg,'error');}}return response;};
+})();
 const $=id=>document.getElementById(id);
 let db={projects:[],trucks:[],services:[]};
 let serverReady=false,saveQueue=Promise.resolve();
