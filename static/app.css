@@ -914,3 +914,8 @@ body.login-bg{
   flex-shrink:0!important;
  }
 }
+
+
+/* Remove the gap between the transport entry and the black/golden company plaque. */
+.sidebar:after{margin-top:-6px!important}
+@media(max-width:760px){.sidebar:after{margin-top:-4px!important}}
