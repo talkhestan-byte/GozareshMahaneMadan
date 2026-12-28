@@ -14,3 +14,11 @@ def test_haulage_template_renders_for_manager_and_restricted_operator():
     assert "serviceWeight" in operator
     assert "گزارش پروژه" in manager
     assert 'data-view="report"' not in operator
+
+
+def test_monthly_report_template_compiles_with_project_haulage_breakdown():
+    template_path = Path(__file__).resolve().parents[1] / "templates" / "monthly_report.html"
+    source = template_path.read_text(encoding="utf-8")
+    Environment(autoescape=True).from_string(source)
+    assert "haulage_projects" in source
+    assert "هزینه حمل ماه" in source
