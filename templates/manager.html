@@ -126,7 +126,7 @@
       <script>
       (function(){
         const host=document.getElementById('manager-permission-editor');if(!host)return;
-        const labels={'haulage.view':'مشاهده سامانه حمل‌ونقل','haulage.service.create':'ثبت سرویس حمل','haulage.service.edit':'ویرایش سرویس حمل','haulage.truck.manage':'مدیریت ماشین‌های حمل','haulage.project.manage':'مدیریت پروژه‌های حمل','haulage.report.view':'مشاهده گزارش و هزینه حمل','haulage.report.print':'چاپ گزارش حمل'};
+        const labels={'dashboard.view':'مشاهده داشبورد','analytics.view':'مشاهده تحلیل آماری','daily.view':'مشاهده اطلاعات روزانه','daily.create':'ثبت اطلاعات روزانه','daily.edit':'ویرایش اطلاعات روزانه','delivery.view':'مشاهده سوخت و آب','delivery.create':'ثبت سوخت و آب','drilling.view':'مشاهده حفاری','drilling.create':'ثبت حفاری','events.view':'مشاهده آزمایش و آتشباری','events.create':'ثبت آزمایش و آتشباری','cadastral.view':'مشاهده کاداستر و دپو','cadastral.create':'ثبت کاداستر و دپو','cadastral.edit':'ویرایش کاداستر','haulage.view':'مشاهده سامانه حمل‌ونقل','haulage.service.create':'ثبت سرویس حمل','haulage.service.edit':'ویرایش سرویس حمل','haulage.truck.manage':'مدیریت ماشین‌های حمل','haulage.project.manage':'مدیریت پروژه‌های حمل','haulage.report.view':'مشاهده گزارش و هزینه حمل','haulage.report.print':'چاپ گزارش حمل'};
         async function load(){
           try{
             const r=await fetch('/api/users',{cache:'no-store'}),users=await r.json();if(!r.ok)throw new Error(users.detail||'دریافت کاربران ناموفق بود');
