@@ -11,6 +11,11 @@ function showActionFeedback(message,kind='success'){
  const original=window.fetch.bind(window);
  window.fetch=async(...args)=>{const response=await original(...args);const init=args[1]||{};const method=String(init.method||'GET').toUpperCase();if(['POST','PUT','PATCH','DELETE'].includes(method)){if(response.ok){let msg='عملیات با موفقیت در سرور ذخیره شد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();if(data.message)msg=data.message;}}catch(_){}showActionFeedback(msg);}else{let msg='عملیات انجام نشد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();msg=data.detail||data.message||msg;}}catch(_){}showActionFeedback(msg,'error');}}return response;};
 })();
+function showAdminDialog(title,message,kind='success'){
+ let modal=document.getElementById('manager-action-dialog');
+ if(!modal){modal=document.createElement('div');modal.id='manager-action-dialog';modal.className='manager-action-overlay';modal.innerHTML='<section class="manager-action-box" role="dialog" aria-modal="true" aria-labelledby="manager-action-title"><h3 id="manager-action-title"></h3><p id="manager-action-message"></p><button type="button" class="manager-action-close">بستن و بازگشت</button></section>';document.body.appendChild(modal);modal.querySelector('button').addEventListener('click',()=>modal.hidden=true);modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true;});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true;});}
+ modal.querySelector('h3').textContent=title;modal.querySelector('p').textContent=message;modal.querySelector('.manager-action-box').dataset.kind=kind;modal.hidden=false;modal.querySelector('button').focus();
+}
 (()=>{const $=s=>document.querySelector(s),fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2}),val=(n,u='')=>fmt(n)+(u?' '+u:'');
 async function initMonth(){const el=$('#manager-month');if(!el)return;const names=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];let fallback=String(el.dataset.defaultMonth||'');let values=[];try{const r=await fetch('/api/available-months',{cache:'no-store'});if(!r.ok)throw new Error('months');const data=await r.json();fallback=String(data.current_month||fallback);values=Array.isArray(data.months)?data.months.map(String):[];}catch(e){}if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(fallback)){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();fallback=String(d.jalali_date||d.date||'').slice(0,7);}}catch(e){}}if(/^\d{4}-(0[1-9]|1[0-2])$/.test(fallback))values.unshift(fallback);values=[...new Set(values.filter(v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v)))].sort().reverse();if(!values.length)return;el.replaceChildren();values.forEach(value=>{const [y,m]=value.split('-').map(Number),o=document.createElement('option');o.value=value;o.textContent=names[m-1]+' '+y;el.appendChild(o);});el.value=fallback&&values.includes(fallback)?fallback:values[0];}
 function draw(points){const c=$('#manager-chart');if(!c)return;const w=Math.max(280,c.clientWidth),h=160,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);const L=38,R=8,T=12,B=22,pw=w-L-R,ph=h-T-B;const vals=points.flatMap(p=>[p.production,p.sales]).filter(v=>v!=null).map(Number),max=Math.max(1,...vals)*1.12;x.font='9px Tahoma';x.textAlign='right';x.fillStyle='#d0c8b7';for(let i=0;i<4;i++){let y=T+ph*i/3;x.strokeStyle='#ffffff25';x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(fmt(max*(1-i/3)),L-5,y+3)}[['production','#efa915],['sales','#d85b48']].forEach(([k,color])=>{x.strokeStyle=color;x.lineWidth=2.4;x.beginPath();let started=false;points.forEach((p,i)=>{if(p[k]==null)return;const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(p[k]||0)/max)*ph;if(!started){x.moveTo(xx,yy);started=true}else x.lineTo(xx,yy)});x.stroke();points.forEach((p,i)=>{if(p[k]==null)return;const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(p[k]||0)/max)*ph;x.fillStyle=color;x.beginPath();x.arc(xx,yy,2.6,0,Math.PI*2);x.fill()})});x.textAlign='center';x.fillStyle='#d0c8b7';points.forEach((p,i)=>{if(points.length<=12||i%Math.ceil(points.length/8)===0)x.fillText((p.label||'').slice(-5),L+(points.length<2?pw/2:pw*i/(points.length-1)),h-5)});}
@@ -43,10 +48,10 @@ settingsForm?.addEventListener('submit',async e=>{
  const btn=settingsForm.querySelector('button[type="submit"]'),status=$('#manager-settings-status');
  btn.disabled=true;status.textContent='در حال ذخیره...';
  try{
-  const response=await fetch(settingsForm.action,{method:'POST',body:new FormData(settingsForm),redirect:'follow'});
-  if(!response.ok)throw new Error('ذخیره تنظیمات ناموفق بود ('+response.status+')');
-  status.textContent='تنظیمات با موفقیت ذخیره شد';
-  await admin();
+  const response=await fetch(settingsForm.action,{method:'POST',body:new FormData(settingsForm),headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||'ذخیره تنظیمات ناموفق بود ('+response.status+')');
+  status.textContent=result.message||'تنظیمات با موفقیت ذخیره شد';
+  await admin();showAdminDialog('ذخیره تنظیمات',status.textContent,'success');
  }catch(err){status.textContent=err.message;}
  finally{btn.disabled=false;}
 });
@@ -60,13 +65,14 @@ createUserForm?.addEventListener('submit',async e=>{
  if(password.length<6){status.textContent='رمز عبور باید حداقل ۶ نویسه باشد؛ کاربری ایجاد نشد.';createUserForm.elements.password?.focus();return;}
  btn.disabled=true;status.textContent='در حال ایجاد کاربر...';
  try{
-  const response=await fetch(createUserForm.action,{method:'POST',body:new FormData(createUserForm),headers:{'Accept':'application/json'}});
+  const response=await fetch(createUserForm.action,{method:'POST',body:new FormData(createUserForm),headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
   let result={};try{result=await response.json();}catch(_e){}
   if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:(Array.isArray(result.detail)?'اطلاعات واردشده معتبر نیست؛ کاربری ایجاد نشد.':'ایجاد کاربر ناموفق بود ('+response.status+')'));
-  status.textContent=result.message||'کاربر با موفقیت ایجاد شد.';
   createUserForm.reset();
-  setTimeout(()=>location.reload(),900);
- }catch(err){status.textContent=err.message||'خطا در ایجاد کاربر؛ هیچ کاربری ایجاد نشد.';}
+  status.textContent=result.message||'کاربر با موفقیت ایجاد شد.';
+  showAdminDialog('ایجاد کاربر',status.textContent,'success');
+  setTimeout(()=>location.reload(),1200);
+ }catch(err){status.textContent=err.message||'خطا در ایجاد کاربر؛ هیچ کاربری ایجاد نشد.';showAdminDialog('ایجاد کاربر',status.textContent,'error');}
  finally{btn.disabled=false;}
 });
 async function clock(){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const el=document.querySelector('.manager-hero-caption b');if(el)el.textContent=d.datetime}}catch(e){}}clock();setInterval(clock,30000);
