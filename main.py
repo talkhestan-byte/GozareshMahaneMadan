@@ -128,6 +128,12 @@ def home(req:Request):
  today=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m-%d')
  this_month=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m')
  return templates.TemplateResponse('manager.html' if u['role']=='manager' else 'index.html',{'request':req,'user':u,'today':today,'this_month':this_month,'manager':u['role']=='manager','permissions':user_permissions(u['id'])})
+@app.get('/manager-settings',response_class=HTMLResponse)
+def manager_settings_page(req:Request):
+ u=require(req,True)
+ if u.get('role')!='manager': raise HTTPException(403,'دسترسی فقط برای مدیر مجاز است')
+ return templates.TemplateResponse('manager-settings.html',{'request':req,'user':u,'permissions':user_permissions(u['id'])})
+
 @app.get('/dashboard',response_class=HTMLResponse)
 def dashboard_home(req:Request):
  return home(req)
