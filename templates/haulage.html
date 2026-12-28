@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#183c78"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#183c78">
 <title>ثبت سرویس ماشین‌های حمل بار</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
@@ -113,7 +113,7 @@ let serverReady=false,saveQueue=Promise.resolve();
 const persist=()=>{if(!serverReady)return;const snapshot=JSON.stringify(db);saveQueue=saveQueue.then(async()=>{const r=await fetch('/api/haulage/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:snapshot});if(!r.ok)throw new Error('HTTP '+r.status);db=await r.json();refresh();}).catch(e=>{console.error(e);alert('ذخیره‌سازی روی سرور انجام نشد. اتصال شبکه را بررسی کنید.');});};
 async function initServerData(){try{const r=await fetch('/api/haulage/data',{cache:'no-store'});if(!r.ok)throw new Error('API unavailable');const remote=await r.json();const local=JSON.parse(localStorage.getItem('haulageDashboard')||'{"projects":[],"trucks":[],"services":[]}');const empty=!remote.projects.length&&!remote.trucks.length&&!remote.services.length;db=remote;serverReady=true;if(empty&&(local.projects.length||local.trucks.length||local.services.length))persist();else refresh();}catch(e){alert('ارتباط با پایگاه داده سرور برقرار نشد. برنامه را از آدرس سرور باز کنید؛ اجرای مستقیم index.html پشتیبانی نمی‌شود.');console.error(e);}}
 setInterval(async()=>{if(!serverReady)return;try{const r=await fetch('/api/haulage/data',{cache:'no-store'});if(!r.ok)return;db=await r.json();refresh();}catch(e){console.warn('Sync check failed',e);}},10000);
-const fa=n=>(Number(n)||0).toLocaleString('fa-IR');const cash=n=>fa(n)+' تومان';const digits=s=>String(s??'').replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));const number=s=>Number(digits(s).replace(/[٬,]/g,'').trim());
+const fa=n=>(Number(n)||0).toLocaleString('fa-IR');const cash=n=>fa(n)+' تومان';const digits=s=>String(s??'').replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));const number=s=>Number(digits(s).replace(/[٬,]/g,'').replace(/٫/g,'.').trim());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const views={home:'homeWindow',service:'serviceWindow',projects:'projectsWindow',trucks:'trucksWindow',report:'reportWindow'};
 function showView(v){Object.entries(views).forEach(([k,id])=>$(id).classList.toggle('active',k===v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));refresh();}
