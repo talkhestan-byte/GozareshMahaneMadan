@@ -558,7 +558,7 @@ init_haulage()
 def haulage_page(req: Request):
     u = require_access(req, 'haulage.view')
     today = jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y/%m/%d')
-    return templates.TemplateResponse('haulage.html', {'request': req, 'user': u, 'today': today})
+    return templates.TemplateResponse('haulage.html', {'request': req, 'user': u, 'today': today, 'can_report': has_permission(u, 'haulage.report.view'), 'can_print': has_permission(u, 'haulage.report.print'), 'can_service': has_permission(u, 'haulage.service.create'), 'can_edit_service': has_permission(u, 'haulage.service.edit'), 'can_truck': has_permission(u, 'haulage.truck.manage'), 'can_project': has_permission(u, 'haulage.project.manage')})
 
 
 @app.get('/api/haulage/data')
@@ -609,8 +609,8 @@ async def save_haulage_data(req: Request):
                 continue
             weight = float(s.get('weight') or 0)
             fare = float(s.get('fare') or 0)
-            if weight <= 0 or fare < 0:
-                raise HTTPException(400, 'وزن بار باید بیشتر از صفر و کرایه نامنفی باشد')
+            if weight <= 0 or fare < 0 or not str(s.get('cargo', '')).strip():
+                raise HTTPException(400, 'مشخصات بار الزامی است؛ وزن باید بیشتر از صفر و کرایه نامنفی باشد')
             pid, tid = str(s.get('projectId', '')), str(s.get('truckId', ''))
             if not c.execute("SELECT 1 FROM haulage_projects WHERE id=?", (pid,)).fetchone() or not c.execute("SELECT 1 FROM haulage_trucks WHERE id=?", (tid,)).fetchone():
                 raise HTTPException(400, 'پروژه یا ماشین انتخاب‌شده معتبر نیست')
