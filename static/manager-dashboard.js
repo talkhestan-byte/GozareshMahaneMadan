@@ -52,7 +52,7 @@ settingsForm?.addEventListener('submit',async e=>{
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||'ذخیره تنظیمات ناموفق بود ('+response.status+')');
   status.textContent=result.message||'تنظیمات با موفقیت ذخیره شد';
   await admin();showAdminDialog('ذخیره تنظیمات',status.textContent,'success');
- }catch(err){status.textContent=err.message;}
+ }catch(err){status.textContent=err.message;showAdminDialog('ذخیره تنظیمات',status.textContent,'error');}
  finally{btn.disabled=false;}
 });
 const createUserForm=$('#manager-create-user-form');
