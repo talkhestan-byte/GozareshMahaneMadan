@@ -251,14 +251,14 @@ def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form
 def event(req:Request,day:str=Form(...),kind:str=Form(...),description:str=Form(''),sample_no:str=Form('')):
  require_access(req,'events.create'); c=conn();c.execute('INSERT INTO events(day,kind,description,sample_no) VALUES(?,?,?,?)',(jdate(day),kind,description,sample_no));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/settings')
-def settings(req:Request,truck_weight:float|None=Form(None),bucket_weight:float|None=Form(None),show_reports:str=Form('off'),show_analytics:str=Form('off')):
+def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),show_reports:str=Form('off'),show_analytics:str=Form('off')):
  require(req,True)
  c=conn()
  try:
   # Keep the previously saved value when a weight field is blank or omitted.
   current={x['key']:x['value'] for x in c.execute("SELECT key,value FROM settings WHERE key IN ('truck_weight','bucket_weight')")}
-  truck=truck_weight if truck_weight is not None else float(current.get('truck_weight','20'))
-  bucket=bucket_weight if bucket_weight is not None else float(current.get('bucket_weight','2'))
+  truck=float(truck_weight.strip()) if truck_weight.strip() else float(current.get('truck_weight','20'))
+  bucket=float(bucket_weight.strip()) if bucket_weight.strip() else float(current.get('bucket_weight','2'))
   if truck<0 or bucket<0:
    raise HTTPException(400,'وزن‌ها نمی‌توانند منفی باشند')
   c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[
