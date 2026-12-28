@@ -13,4 +13,4 @@ def test_haulage_template_renders_for_manager_and_restricted_operator():
     assert "serviceWeight" in manager
     assert "serviceWeight" in operator
     assert "گزارش پروژه" in manager
-    assert "گزارش پروژه" not in operator
+    assert 'data-view="report"' not in operator
