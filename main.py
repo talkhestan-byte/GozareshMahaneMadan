@@ -269,6 +269,22 @@ def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),sh
  finally:
   c.close()
  return RedirectResponse('/',303)
+@app.post('/api/users/create')
+def create_user_api(req:Request,username:str=Form(''),password:str=Form(''),role:str=Form('operator')):
+ require(req,True)
+ username=username.strip()
+ if not username: raise HTTPException(400,'نام کاربری وارد نشده است؛ کاربری ایجاد نشد.')
+ if len(password)<6: raise HTTPException(400,'رمز عبور باید حداقل ۶ نویسه باشد؛ کاربری ایجاد نشد.')
+ if role not in ('operator','manager'): raise HTTPException(400,'نقش انتخاب‌شده معتبر نیست؛ کاربری ایجاد نشد.')
+ c=conn()
+ try:
+  c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(username,pw_hash(password),role));c.commit()
+  return {'ok':True,'message':'کاربر با موفقیت ایجاد شد.','username':username}
+ except sqlite3.IntegrityError:
+  raise HTTPException(409,'این نام کاربری قبلاً ثبت شده است؛ کاربر جدیدی ایجاد نشد.')
+ finally:
+  c.close()
+
 @app.post('/users')
 def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=Form('operator')):
  require(req,True)
