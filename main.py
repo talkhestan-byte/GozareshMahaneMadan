@@ -87,9 +87,17 @@ def has_permission(u,key):
 
 def daily_period_allowed(u,day_iso):
  jal=jdatetime.date.fromgregorian(date=date.fromisoformat(day_iso)).strftime('%Y-%m')
- current=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+ now=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date())
+ current=now.strftime('%Y-%m')
  if jal==current:return True
- if u.get('role')!='manager' and jal[:4]==current[:4] and 6<=int(jal[5:7])<=9:return True
+ if u.get('role')!='manager':
+  allowed=set()
+  y,m=now.year,now.month
+  for _ in range(4):
+   m-=1
+   if m<1:m=12;y-=1
+   allowed.add(f'{y}-{m:02d}')
+  if jal in allowed:return True
  return False
 def require_access(req,key):
  u=require(req)
