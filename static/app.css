@@ -916,6 +916,6 @@ body.login-bg{
 }
 
 
-/* Remove the gap between the transport entry and the black/golden company plaque. */
-.sidebar:after{margin-top:-6px!important}
-@media(max-width:760px){.sidebar:after{margin-top:-4px!important}}
+/* Keep a precise 6px gap between the transport button and the black/golden company plaque. */
+.sidebar:after{margin-top:-1px!important}
+@media(max-width:760px){.sidebar:after{margin-top:0!important}}
