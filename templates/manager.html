@@ -6,12 +6,27 @@
 <title>داشبورد مدیر معدن</title>
 <link rel="stylesheet" href="/static/app.css">
 <link rel="stylesheet" href="/static/manager-dashboard.css">
+<style>
+.manager-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:12px!important;padding:8px 14px!important}
+.manager-brandmark{grid-column:3!important;justify-self:end!important;width:clamp(92px,18vw,150px)!important;min-width:0!important;flex:initial!important}
+.manager-brand{grid-column:2!important;justify-self:center!important;min-width:0!important;text-align:center!important}
+.manager-brand small{display:block!important;white-space:nowrap!important;font-weight:800!important;font-size:clamp(10px,2vw,14px)!important;color:#f4d27a!important}
+.manager-header-actions{grid-column:1!important;justify-self:start!important;display:flex!important;align-items:center!important;gap:9px!important}
+.manager-logout-form{margin:0!important}
+.manager-logout{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:36px!important;padding:5px 10px!important;border:1px solid #e8b3a5!important;border-radius:9px!important;background:linear-gradient(160deg,#ff9a82,#a92822)!important;color:#fff!important;font:800 11px Vazirmatn,Tahoma,sans-serif!important;box-shadow:inset 0 1px 2px #fff8,0 3px 7px #0009!important;cursor:pointer!important}
+.manager-logout svg{width:19px!important;height:19px!important;stroke:currentColor!important;fill:none!important}
+.manager-bell{position:relative!important;flex:0 0 34px!important}
+@media(max-width:420px){.manager-top{gap:5px!important;padding:7px 8px!important}.manager-brandmark{width:84px!important}.manager-brand small{white-space:normal!important;line-height:1.5!important;font-size:10px!important}.manager-header-actions{gap:5px!important}.manager-logout{min-height:32px!important;padding:4px 6px!important;font-size:10px!important}.manager-logout svg{width:16px!important;height:16px!important}.manager-bell{width:27px!important;min-width:27px!important}}
+</style>
 </head>
 <body class="manager-view">
 <header class="manager-top">
   <div class="manager-brandmark"><img src="/static/gold_mountain_transparent_clean.png" alt="نشان اصلی تعاونی معدنی زرین ماسه"></div>
   <div class="manager-brand"><small>شرکت تعاونی و معدنی زرین ماسه</small></div>
-  <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="manager-alert-count">۰</i></button>
+  <div class="manager-header-actions">
+    <form action="/logout" method="post" class="manager-logout-form"><button class="manager-logout" type="submit" aria-label="خروج از سامانه" title="خروج از سامانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>خروج</span></button></form>
+    <button class="manager-bell" type="button" aria-label="هشدارها" title="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="manager-alert-count">۰</i></button>
+  </div>
 </header>
 <main class="manager-main">
   <section class="manager-hero">
