@@ -13,7 +13,7 @@
   <div class="manager-brand"><small>شرکت تعاونی و معدنی زرین ماسه</small></div>
   <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="manager-alert-count">۰</i></button>
 </header>
-<main class="manager-main"><div style="padding:8px 14px;text-align:center"><a href="/haulage" class="raised primary" style="display:inline-block;text-decoration:none">🚛 سامانه حمل‌ونقل و گزارش کرایه</a></div>
+<main class="manager-main">
   <section class="manager-hero">
     <div class="manager-toolbar">
       <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
@@ -128,7 +128,7 @@
   </details>
 </main>
 <nav class="manager-bottom-nav" aria-label="منوی مدیر">
-  <form method="post" action="/logout"><button type="submit"><span>⇥</span>خروج</button></form>
+  <a href="/haulage"><span class="nav-icon">🚛</span>حمل و نقل</a>
   <a href="#manager-chart"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8zm6 0V7h4v13zm6 0V3h4v17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>نمودارها</a>
   <a href="#" class="active"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>داشبورد</a>
   <a href="/monthly-report"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7m-7 4h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>گزارش‌ها</a>
