@@ -73,7 +73,7 @@
  <div class="wtitle" style="margin-top:13px">▤ آخرین سرویس‌های حمل بار</div>
  <div class="tablebox"><table><thead><tr><th>پروژه</th><th>پلاک ماشین</th><th>راننده</th><th>وزن بار (تن)</th><th>کرایه (تومان)</th></tr></thead><tbody id="recentRows"></tbody></table></div>
 </section>
-{% if can_service %}<section class="window" id="serviceWindow">
+<section class="window" id="serviceWindow" {% if not can_service %}hidden{% endif %}>
  <div class="wtitle">📝 ثبت سرویس جدید <small>هر بار حمل، یک سرویس مستقل است</small></div>
  <div class="formgrid">
   <div class="field"><label>پروژه</label><select id="serviceProject"></select></div>
@@ -85,25 +85,25 @@
  </div><div class="note">پلاک ماشین را یک‌بار در بخش ماشین‌ها ثبت کنید تا در سرویس‌های بعدی قابل انتخاب باشد.</div>
  <div class="actions"><button class="action a-green" id="saveService">✔ ثبت و ذخیره سرویس</button><button class="action a-blue" onclick="clearService()">پاک‌کردن ورودی‌ها</button></div>
 </section>
-{% endif %}{% if can_project %}<section class="window" id="projectsWindow">
+<section class="window" id="projectsWindow" {% if not can_project %}hidden{% endif %}>
  <div class="wtitle">📁 تعریف پروژه <small>گزارش هر پروژه مستقل است</small></div>
  <div class="formgrid"><div class="field"><label>نام پروژه جدید</label><input id="projectName" placeholder="نام پروژه را بنویسید"></div></div>
  <div class="actions"><button class="action a-purple" id="addProject">＋ افزودن پروژه</button></div>
  <div class="wtitle" style="margin-top:15px">فهرست پروژه‌ها</div><div class="projects" id="projectTiles"></div>
 </section>
-{% endif %}{% if can_truck %}<section class="window" id="trucksWindow">
+<section class="window" id="trucksWindow" {% if not can_truck %}hidden{% endif %}>
  <div class="wtitle">🚚 ثبت مشخصات ماشین <small>پلاک‌ها برای استفاده مجدد ذخیره می‌شوند</small></div>
  <div class="formgrid"><div class="field"><label>شماره پلاک</label><input id="truckPlate" placeholder="شماره پلاک"></div><div class="field"><label>نام راننده پیش‌فرض</label><input id="truckDriver" placeholder="نام راننده"></div></div>
  <div class="actions"><button class="action a-orange" id="addTruck">＋ ذخیره ماشین</button></div>
  <div class="wtitle" style="margin-top:15px">ماشین‌های ثبت‌شده</div><div class="tablebox"><table><thead><tr><th>ردیف</th><th>شماره پلاک</th><th>نام راننده</th></tr></thead><tbody id="truckRows"></tbody></table></div>
 </section>
-{% endif %}{% if can_report %}<section class="window" id="reportWindow">
+<section class="window" id="reportWindow" {% if not can_report %}hidden{% endif %}>
  <div class="wtitle">📊 گزارش و چاپ پروژه <small>خروجی خلاصه به تفکیک پلاک</small></div>
  <div class="formgrid no-print"><div class="field"><label>انتخاب پروژه</label><select id="reportProject"></select></div></div>
  <div id="reportContent"></div>
  <div class="actions no-print">{% if can_print %}<button class="action a-blue" id="printReport">🖨️ چاپ برگه A4</button>{% endif %}<button class="action a-green" id="shareReport">📤 ارسال گزارش به شبکه‌های اجتماعی</button></div>
  <div class="note no-print">با دکمه ارسال، فهرست اشتراک‌گذاری گوشی باز می‌شود و می‌توانید پیام‌رسان یا شبکه اجتماعی موردنظر را انتخاب کنید.</div>
-</section>{% endif %}
+</section>
 <footer class="footer">سامانه ثبت سرویس ماشین‌های حمل بار</footer>
 </main>
 <script>
@@ -136,7 +136,7 @@ $('reportProject').onchange=renderReport;
 function reportData(){let id=$('reportProject').value||db.projects[0]?.id;if(!id)return null;let p=db.projects.find(x=>x.id===id),ss=db.services.filter(s=>s.projectId===id),g={};ss.forEach(s=>{g[s.plate]??={plate:s.plate,count:0,total:0};g[s.plate].count++;g[s.plate].weight=(g[s.plate].weight||0)+Number(s.weight||0);g[s.plate].total+=s.fare;});return {p,ss,rows:Object.values(g).sort((a,b)=>a.plate.localeCompare(b.plate,'fa')),total:ss.reduce((n,s)=>n+s.fare,0)};}
 function renderReport(){let d=reportData();if(!d){$('reportContent').innerHTML='<div class="empty">برای تهیه گزارش، ابتدا یک پروژه تعریف کنید.</div>';return;}
 $('reportContent').innerHTML='<h2 style="margin:8px 0 12px;text-align:center;font-size:15px">گزارش سرویس و کرایه پروژه: '+esc(d.p?.name||'')+'</h2><div class="summary"><div class="sumitem">تعداد کل سرویس‌ها: <b>'+fa(d.ss.length)+'</b></div><div class="sumitem">جمع کل کرایه: <b>'+cash(d.total)+'</b></div></div><div class="tablebox"><table><thead><tr><th>ردیف</th><th>شماره پلاک ماشین</th><th>تعداد سرویس</th><th>وزن کل (تن)</th><th>جمع کرایه (تومان)</th></tr></thead><tbody>'+d.rows.map((v,i)=>'<tr><td>'+fa(i+1)+'</td><td>'+esc(v.plate)+'</td><td>'+fa(v.count)+'</td><td>'+cash(v.total)+'</td></tr>').join('')+'</tbody></table></div>';}
-$('printReport').onclick=()=>window.print();
+$('printReport')?.addEventListener('click',()=>window.print());
 $('shareReport').onclick=async()=>{let d=reportData();if(!d)return alert('ابتدا یک پروژه انتخاب کنید.');let lines=['گزارش سرویس‌های حمل بار','پروژه: '+d.p.name,'تعداد کل سرویس‌ها: '+fa(d.ss.length),'جمع کل کرایه: '+cash(d.total),'','پلاک | تعداد سرویس | وزن کل (تن) | جمع کرایه',...d.rows.map(r=>r.plate+' | '+fa(r.count)+' | '+fa(r.weight||0)+' | '+cash(r.total))];let text=lines.join('\n');if(navigator.share){try{await navigator.share({title:'گزارش پروژه '+d.p.name,text});}catch(e){if(e.name!=='AbortError')alert('اشتراک‌گذاری انجام نشد.');}}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('متن گزارش کپی شد؛ آن را در شبکه اجتماعی موردنظر جای‌گذاری کنید.');}else alert('اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.');};
 $('today').textContent='{{ today }}';$('serviceDate').value='{{ today }}';
 initServerData();
