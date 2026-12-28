@@ -313,13 +313,14 @@ def monthly_report(req:Request,month:str=''):
  haulage_enabled=has_permission(u,'haulage.report.view')
  haulage_totals=rows("SELECT COUNT(*) AS services,COUNT(DISTINCT truck_id) AS trucks,COALESCE(SUM(weight),0) AS weight,COALESCE(SUM(fare),0) AS fare FROM haulage_services WHERE day>=? AND day<?",(sg,eg))[0] if haulage_enabled else {'services':0,'trucks':0,'weight':0,'fare':0}
  totals.update({'haulage_services':haulage_totals['services'],'haulage_trucks':haulage_totals['trucks'],'haulage_weight':haulage_totals['weight'],'haulage_fare':haulage_totals['fare']})
+ haulage_projects=rows("SELECT p.name,COUNT(s.id) AS services,COALESCE(SUM(s.weight),0) AS weight,COALESCE(SUM(s.fare),0) AS fare FROM haulage_projects p LEFT JOIN haulage_services s ON s.project_id=p.id AND s.day>=? AND s.day<? GROUP BY p.id,p.name ORDER BY p.name",(sg,eg)) if haulage_enabled else []
  drill=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(sg,eg))
  totals['drilling_meters']=sum(x['meters'] for x in drill)
  totals['drilling_days']=len(drill)
  opening_rows=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))
  totals['opening_stock']=opening_rows[0]['balance'] if opening_rows else 0
  totals['stock_difference']=totals['opening_stock']+totals['production']-totals['sales']
- return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M'),'haulage_enabled':haulage_enabled})
+ return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M'),'haulage_enabled':haulage_enabled,'haulage_projects':haulage_projects})
 
 
 @app.get('/api/day/{day}/edit')
