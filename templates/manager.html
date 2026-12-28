@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050607">
+<title>داشبورد مدیر معدن</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/manager-dashboard.css">
+</head>
+<body class="manager-view">
+<header class="manager-top">
+  <div class="manager-brandmark"><img src="/static/gold_mountain_transparent_clean.png" alt="نشان اصلی تعاونی معدنی زرین ماسه"></div>
+  <div class="manager-brand"><small>شرکت تعاونی و معدنی زرین ماسه</small></div>
+  <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="manager-alert-count">۰</i></button>
+</header>
+<main class="manager-main">
+  <section class="manager-hero">
+    <div class="manager-toolbar">
+      <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
+      {% set current_year = this_month[:4]|int %}
+      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش">
+        {% for year in range(current_year-2, current_year+2) %}
+          {% for month in range(1,13) %}
+            {% set value = '%04d-%02d'|format(year, month) %}
+            <option value="{{ value }}" {% if value == this_month %}selected{% endif %}>{{ month_names[month-1] }} {{ year }}</option>
+          {% endfor %}
+        {% endfor %}
+      </select></label>
+      <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
+    </div>
+
+  </section>
+  <section class="manager-kpis" id="manager-kpis">
+    <article class="manager-kpi kpi-work"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">روزهای کاری</span><strong>—</strong><small>از روزهای ثبت‌شده</small><div class="kpi-progress"><i></i></div></article>
+    <article class="manager-kpi kpi-incoming"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h5l3 4v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4m12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">ورودی سیلو</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-production"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h5v16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-diesel"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5M15 7h2l3 3v8a2 2 0 0 0 4 0v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-water"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-drilling"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2zM4 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article><article class="manager-kpi kpi-stock"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v11H3zM7 20v-6h10v6M7 9h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">دپوی موجود</span><strong id="manager-stock-card">—</strong><small>تن · تولید منهای فروش</small></article>
+  </section>
+  <section class="manager-panel manager-chart-panel">
+    <div class="manager-panel-head"><h2>مقایسه تولید و فروش</h2><span class="manager-live-dot">● اطلاعات ثبت‌شده</span></div>
+    <div class="manager-balance">
+      <div><small>تولید ماه</small><strong id="manager-production">—</strong><em>تن</em></div>
+      <div><small>فروش ماه</small><strong id="manager-sales">—</strong><em>تن</em></div>
+      <div><small>دپوی موجود</small><strong id="manager-difference">—</strong><em>تن</em></div>
+    </div>
+    <div class="manager-chart-legend"><span><i class="legend-out"></i> تولید</span><span><i class="legend-in"></i> فروش</span></div>
+    <div class="manager-chart-wrap"><canvas id="manager-chart" height="190"></canvas></div>
+    <p class="manager-note">مقایسه بر اساس داده‌های روزانه ثبت‌شده در ماه انتخابی</p>
+  </section>
+  <section class="manager-panel">
+    <div class="manager-panel-head"><h2>سایر اطلاعات و عملیات</h2><span class="manager-gold-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8zm6 0V7h4v13zm6 0V3h4v17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div id="manager-operations" class="manager-operations">
+      <div class="manager-operation"><span>دپوی باطله</span><b>—</b></div><div class="manager-operation"><span>روزهای بدون بار</span><b>—</b></div>
+      <div class="manager-operation"><span>روزهای تعطیل</span><b>—</b></div><div class="manager-operation"><span>مصرف برق (کیلووات‌ساعت)</span><b>—</b></div>
+      <div class="manager-operation"><span>دپوی مصالح</span><b>—</b></div><div class="manager-operation"><span>آزمایش و آتشباری</span><b>—</b></div>
+    </div>
+  </section>
+    <section class="manager-panel manager-alert-panel" id="manager-alert-section">
+    <div class="manager-panel-head"><h2>هشدارها و نکات مهم</h2><span class="manager-alert-symbol">!</span></div>
+    <div id="manager-alerts"><p>در حال بررسی اطلاعات...</p></div>
+  </section>
+  <details class="manager-admin" id="manager-admin">
+    <summary>⚙ تنظیمات و مدیریت کاربران</summary>
+    <div class="manager-admin-body">
+      <h3>تنظیمات نمایش داشبورد باسکول</h3>
+      <form action="/settings" method="post" class="manager-admin-form">
+        <label><input type="checkbox" name="show_reports" id="manager-show-reports"> نمایش دکمه گزارش‌ها</label>
+        <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
+        <h3>وزن‌های مبنا</h3>
+        <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
+        <label>وزن پیش‌فرض پاکت (تن)<input name="bucket_weight" id="manager-bucket" type="number" step="0.001" min="0"></label>
+        <button type="submit">ذخیره تنظیمات</button>
+      </form>
+      <h3>ایجاد کاربر</h3>
+      <form action="/users" method="post" class="manager-admin-form">
+        <label>نام کاربری<input name="username" required></label><label>رمز عبور<input name="password" type="password" minlength="6" required></label>
+        <label>نقش<select name="role"><option value="operator">اپراتور باسکول</option><option value="manager">مدیر</option></select></label><button type="submit">ایجاد کاربر</button>
+      </form>
+      <h3>ویرایش کاربران و تغییر رمز عبور</h3>
+      <div id="manager-user-editor" class="manager-admin-form"><p class="hint">در حال دریافت کاربران...</p></div>
+      <p class="hint">برای حفظ رمز فعلی، کادر رمز جدید را خالی بگذار. تغییرات فقط روی حساب انتخاب‌شده اعمال می‌شود.</p>
+      <script>
+      (function(){
+        const host=document.getElementById('manager-user-editor');
+        if(!host)return;
+        const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        async function loadUsers(){
+          try{
+            const r=await fetch('/api/users',{cache:'no-store'}),users=await r.json();
+            if(!r.ok)throw new Error(users.detail||'دریافت کاربران ناموفق بود');
+            const operators=users.filter(u=>u.role==='operator');
+            if(!operators.length){host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';return;}
+            host.innerHTML=operators.map(u=>'<form class="manager-user-edit" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>حساب اپراتور</b><label>نام کاربری<input name="username" required value="'+esc(u.username)+'"></label><label>رمز عبور جدید<input name="password" type="password" minlength="6" placeholder="برای حفظ رمز فعلی خالی بگذار"></label><label><input name="active" type="checkbox" '+(u.active?'checked':'')+'> حساب فعال باشد</label><button type="submit">ذخیره تغییرات</button><span class="user-edit-status" role="status"></span></form>').join('');
+            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{
+              e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('.user-edit-status');
+              btn.disabled=true;status.textContent='در حال ذخیره...';
+              const data={username:f.elements.username.value.trim(),password:f.elements.password.value,active:f.elements.active.checked};
+              try{const response=await fetch('/api/users/'+f.dataset.uid+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');f.elements.password.value='';status.textContent='ذخیره شد';}
+              catch(err){status.textContent=err.message;}
+              finally{btn.disabled=false;}
+            }));
+          }catch(err){host.textContent=err.message;}
+        }
+        loadUsers();
+      })();
+      </script>
+    </div>
+  </details>
+</main>
+<nav class="manager-bottom-nav" aria-label="منوی مدیر">
+  <form method="post" action="/logout"><button type="submit"><span>⇥</span>خروج</button></form>
+  <a href="#manager-chart"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8zm6 0V7h4v13zm6 0V3h4v17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>نمودارها</a>
+  <a href="#" class="active"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>داشبورد</a>
+  <a href="/monthly-report"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7m-7 4h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>گزارش‌ها</a>
+  <a href="#manager-admin"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 12l-2-1 2-4 3 1 2-2-1-3 4-1 1 3h3l1-3 4 2-1 3 2 2 3-1 1 4-3 1v3l2 2-2 4-3-1-2 2 1 3-4 1-1-3h-3l-1 3-4-2 1-3-2-2-3 1-1-4 3-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تنظیمات</a>
+</nav>
+<script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script>
+<script src="/static/manager-dashboard.js"></script>
+</body></html>

@@ -1,0 +1,916 @@
+*{box-sizing:border-box}body{margin:0;background:#c0c0c0;color:#171717;font-family:Tahoma,"Segoe UI",sans-serif;font-size:14px}.desktop-head{height:64px;background:linear-gradient(#173c83,#2864b5);color:white;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:3px solid #08265d}.desktop-head b{font-size:20px;display:block}.desktop-head small{color:#dce8ff}.layout{display:grid;grid-template-columns:205px 1fr;min-height:calc(100vh - 64px)}.sidebar{background:#d4d0c8;border-left:2px solid #fff;box-shadow:inset -1px -1px #777;padding:12px;display:flex;flex-direction:column;gap:8px}.raised,.nav{font:inherit;background:#d4d0c8;border:2px solid;border-color:#fff #555 #555 #fff;border-radius:2px;padding:9px 13px;box-shadow:1px 1px 0 #222;cursor:pointer}.raised:active,.nav:active{border-color:#555 #fff #fff #555;box-shadow:none}.nav{text-align:right}.nav.active{background:#b9c9e6;border-color:#555 #fff #fff #555}.primary{background:#d8e4f6;font-weight:bold}.content{padding:16px;min-width:0}.panel{display:none;background:#d4d0c8;border:2px solid;border-color:#fff #555 #555 #fff;padding:16px;box-shadow:2px 2px 0 #777}.panel.active{display:block}.panel h1{font-size:19px;margin:0 0 16px}.panel h2{font-size:16px;margin-top:24px}.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.section-head h1{margin-left:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.metric{background:#eee;border:2px solid;border-color:#fff #777 #777 #fff;padding:12px;min-height:80px;min-width:0;overflow:hidden;box-sizing:border-box}.metric span{display:block;color:#444;margin-bottom:8px;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}.metric .metric-label{font-size:clamp(11px,1vw,14px);white-space:normal}.metric strong{font-size:21px;color:#153b78;max-width:100%;overflow-wrap:anywhere}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px}.form-grid label,.login-window label{display:flex;flex-direction:column;gap:5px;font-weight:bold}.form-grid input,.form-grid select,.login-window input,.section-head input{font:inherit;padding:8px;border:2px solid;border-color:#777 #fff #fff #777;background:#fff;min-width:0}.wide{grid-column:1/-1}.inline{display:inline;margin-right:8px}.table-wrap{overflow:auto;background:white;border:2px inset #eee}table{border-collapse:collapse;width:100%;min-width:720px;background:#fff}th,td{border:1px solid #999;padding:8px;text-align:center}th{background:#d4d0c8}.hint{background:#fff7d6;border:1px solid #b49b46;padding:10px;line-height:1.9}.error{color:#a00}.login-bg{min-height:100vh;display:grid;place-items:center;background:#008080}.login-window{width:min(420px,92vw);background:#d4d0c8;border:3px solid;border-color:#fff #555 #555 #fff;box-shadow:4px 4px #333}.titlebar{background:linear-gradient(90deg,#061d68,#3676c5);color:white;padding:10px;font-weight:bold}.pad{padding:18px}.pad form{display:grid;gap:10px}.pad h2{margin-top:0}@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,1fr);border-left:0;border-bottom:2px solid #777}.content{padding:8px}.form-grid{grid-template-columns:1fr 1fr}.desktop-head{height:auto;gap:8px;align-items:flex-start;flex-direction:column}.section-head h1{width:100%}}@media(max-width:440px){.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.sidebar{grid-template-columns:1fr 1fr}}
+.analysis-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;background:#e5e2dc;border:2px solid;border-color:#fff #777 #777 #fff;padding:12px;margin:14px 0}
+.analysis-controls label{display:flex;flex-direction:column;gap:5px;font-weight:bold;min-width:145px}
+.analysis-controls input,.analysis-controls select{font:inherit;padding:8px;background:#fff;border:2px solid;border-color:#777 #fff #fff #777;max-width:190px}
+.analysis-controls button{min-height:38px}
+.chart-frame{background:#fff;border:3px solid;border-color:#777 #fff #fff #777;padding:8px;min-width:0;overflow:hidden}
+#analysis-chart{display:block;width:100%;height:360px}
+.chart-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px;line-height:2}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px;font-weight:bold}
+.chart-legend i{width:13px;height:13px;display:inline-block;border:1px solid #444;border-radius:50%}
+.chart-legend div{flex-basis:100%;font-size:12px;color:#444}
+.nav{font-weight:bold;min-height:42px}
+.nav:hover,.raised:hover{filter:brightness(1.04)}
+[hidden]{display:none!important}
+@media(max-width:760px){.analysis-controls{align-items:stretch}.analysis-controls label{flex:1 1 42%;min-width:0}.analysis-controls input,.analysis-controls select{max-width:none;width:100%}#analysis-chart{height:300px}}
+
+.server-clock{display:inline-block;background:#102e65;color:#fff;border:2px inset #b9c5d8;padding:5px 9px;margin:3px;font-family:Tahoma,monospace;font-weight:bold;direction:rtl;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[name="day"],input[name="month"],#month,#analysis-month,#analysis-start,#analysis-end{direction:ltr;text-align:center;unicode-bidi:plaintext}
+
+
+/* Compact Windows 98 desktop theme */
+:root{color-scheme:light}
+body{background:#008080;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif;font-size:12px;color:#111}
+.desktop-head{height:46px;padding:4px 8px;background:#c0c0c0;color:#111;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset 1px 1px #dfdfdf;gap:8px}
+.desktop-head b{font-size:14px;line-height:18px}
+.desktop-head small{font-size:10px;color:#333}
+.desktop-head>div:last-child{font-size:11px}
+.layout{grid-template-columns:158px minmax(0,1fr);min-height:calc(100vh - 46px);gap:5px;padding:5px}
+.sidebar{padding:5px;gap:4px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset 1px 1px #dfdfdf}
+.raised,.nav{font:11px Tahoma,sans-serif;min-height:25px;padding:4px 7px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;box-shadow:inset 1px 1px #dfdfdf;line-height:15px}
+.raised:active,.nav:active,.nav.active{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080;background:#c0c0c0}
+.nav{text-align:right;font-weight:normal}
+.primary{font-weight:bold;background:#c0c0c0}
+.content{padding:0;min-width:0}
+.panel{padding:9px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset 1px 1px #dfdfdf}
+.panel h1{font-size:14px;margin:0 0 9px;padding:4px 6px;background:#000080;color:#fff;font-weight:bold}
+.panel h2{font-size:12px;margin:12px 0 6px}
+.section-head{gap:6px}
+.section-head h1{margin:0 auto 0 0}
+.cards{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:5px;margin:8px 0}
+.metric{min-height:52px;padding:6px;background:#dfdfdf;border:2px solid;border-color:#fff #555 #555 #fff}
+.metric span{font-size:10px;margin-bottom:4px}
+.metric strong{font-size:15px;color:#000080}
+.form-grid{grid-template-columns:repeat(3,minmax(120px,1fr));gap:7px}
+.form-grid label,.login-window label{font-size:11px;gap:3px}
+.form-grid input,.form-grid select,.login-window input,.section-head input,.analysis-controls input,.analysis-controls select{font:11px Tahoma,sans-serif;padding:4px 5px;min-height:24px;border:2px solid;border-color:#404040 #fff #fff #404040;border-radius:0;background:#fff}
+.form-grid input:focus,.form-grid select:focus,.analysis-controls input:focus,.analysis-controls select:focus{outline:1px dotted #000;outline-offset:-4px}
+.table-wrap{border:2px solid;border-color:#404040 #fff #fff #404040}
+table{font-size:11px}
+th,td{padding:4px 6px}
+th{background:#c0c0c0;border:1px solid #808080}
+.hint{font-size:10px;padding:6px;line-height:1.6}
+.login-window{border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px #202020;border-radius:0}
+.titlebar{background:#000080;padding:6px 8px;font-size:12px}
+.pad{padding:12px}
+.pad h2{font-size:14px}
+.pad form{gap:7px}
+.server-clock{font-size:10px;padding:2px 5px;background:#000080;border:2px inset #dfdfdf}
+.analysis-controls{gap:6px;padding:7px;margin:8px 0;border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
+.analysis-controls label{font-size:10px;gap:3px;min-width:112px}
+.analysis-controls button{min-height:25px}
+.chart-frame{border:2px solid;border-color:#404040 #fff #fff #404040;padding:4px}
+#analysis-chart{height:260px}
+.chart-legend{font-size:10px;padding:5px;gap:8px}
+@media(max-width:760px){
+ .desktop-head{height:auto;min-height:44px;flex-direction:row;align-items:center;padding:4px 6px}
+ .desktop-head b{font-size:12px}
+ .desktop-head>div:last-child{font-size:9px;text-align:left}
+ .layout{grid-template-columns:1fr;padding:4px;gap:4px}
+ .sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px}
+ .nav{font-size:10px;text-align:center;padding:3px 2px;min-height:27px}
+ .content{padding:0}
+ .panel{padding:7px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .form-grid label{font-size:10px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .metric{padding:5px;min-height:45px}
+ .metric strong{font-size:13px}
+}
+@media(max-width:390px){
+ .sidebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desktop-head{align-items:flex-start;flex-direction:column}
+ .desktop-head>div:last-child{text-align:right}
+}
+
+
+/* High-contrast classic Windows 98 look — visual refinement only */
+body{background:#087d7b;color:#080808;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif}
+.desktop-head{height:auto;min-height:54px;padding:6px 10px;background:linear-gradient(180deg,#172b9b 0%,#000080 58%,#07145c 100%);color:#fff;border:3px solid;border-color:#e8e8e8 #252525 #252525 #e8e8e8;box-shadow:inset 1px 1px #fff,2px 2px 0 #333}
+.desktop-head b{font-size:18px;line-height:1.35;color:#fff;text-shadow:1px 1px #111}
+.desktop-head small{display:block;color:#e4eaff;font-size:10px}
+.desktop-head>div:last-child{color:#fff;font-size:11px}
+.layout{grid-template-columns:190px minmax(0,1fr);gap:6px;padding:6px;min-height:calc(100vh - 54px)}
+.sidebar{background:#c0c0c0;border:3px solid;border-color:#fff #303030 #303030 #fff;box-shadow:inset 1px 1px #eee;padding:7px;gap:6px}
+.nav{min-height:43px;padding:7px 8px;text-align:right;font-size:12px;font-weight:bold;background:linear-gradient(180deg,#e2e2e2,#bcbcbc);border:3px solid;border-color:#fff #383838 #383838 #fff;box-shadow:inset 1px 1px #fff,1px 1px #222}
+.nav.active{background:linear-gradient(180deg,#315fc0,#123b9b);color:#fff;border-color:#fff #202020 #202020 #fff;text-shadow:1px 1px #00104c}
+.nav:active,.raised:active{border-color:#333 #fff #fff #333;box-shadow:inset 1px 1px #777}
+.content{padding:0}
+.panel{padding:10px;background:#c0c0c0;border:3px solid;border-color:#fff #303030 #303030 #fff;box-shadow:inset 1px 1px #eee,2px 2px #444}
+.panel h1{background:linear-gradient(90deg,#00006f,#172caa 70%,#00006f);color:#fff;border:2px solid;border-color:#fff #222 #222 #fff;padding:7px 10px;font-size:17px;text-shadow:1px 1px #000;margin:0 0 10px}
+.panel h2{background:#000080;color:#fff;padding:5px 8px;border:2px solid;border-color:#fff #333 #333 #fff;font-size:13px;margin:12px 0 7px}
+.section-head{background:#d0d0d0;border:3px solid;border-color:#fff #444 #444 #fff;padding:7px;gap:8px}
+.section-head h1{flex:1}
+.section-head label{font-weight:bold;font-size:12px}
+.cards{grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:10px 0}
+.metric{min-height:92px;padding:12px;background:linear-gradient(145deg,#f1f1f1,#c8c8c8);border:3px solid;border-color:#fff #444 #444 #fff;box-shadow:inset 1px 1px #fff,1px 1px #222;text-align:center}
+.metric span{font-size:13px;font-weight:bold;color:#111;margin-bottom:9px}
+.metric strong{font-size:23px;color:#000080;text-shadow:1px 1px #fff}
+.raised{background:linear-gradient(180deg,#e9e9e9,#bcbcbc);border:3px solid;border-color:#fff #333 #333 #fff;box-shadow:inset 1px 1px #fff,1px 1px #222;font-weight:bold;min-height:32px;padding:5px 11px}
+.primary{background:linear-gradient(180deg,#e8e8e8,#bdbdbd);color:#000080}
+.form-grid{gap:9px;padding:8px;background:#d0d0d0;border:2px solid;border-color:#fff #555 #555 #fff}
+.form-grid label,.login-window label{font-size:12px;font-weight:bold}
+.form-grid input,.form-grid select,.login-window input,.section-head input,.analysis-controls input,.analysis-controls select{min-height:29px;padding:5px 7px;font-size:12px;border:3px solid;border-color:#555 #fff #fff #555;box-shadow:inset 1px 1px #888;background:#fff;color:#111}
+.table-wrap{background:#fff;border:3px solid;border-color:#555 #fff #fff #555}
+table{font-size:12px}
+th,td{padding:7px 8px;border:1px solid #555}
+th{background:linear-gradient(#e7e7e7,#bdbdbd);font-weight:bold;color:#080808}
+td{background:#f5f5f5}
+.hint{background:#fff4c8;border:2px solid;border-color:#fff #77652b #77652b #fff;padding:8px;font-size:11px}
+.server-clock{background:#050b69;border:3px inset #eee;color:#fff;padding:4px 8px;font-size:12px}
+#dashboard{background:linear-gradient(135deg,rgba(213,225,238,.96),rgba(174,184,194,.96) 52%,rgba(205,205,205,.97))}
+#analysis-chart{background:#fff;border:2px inset #ddd}
+@media(max-width:760px){
+ .desktop-head{min-height:50px;flex-direction:row;align-items:center;gap:6px}
+ .desktop-head b{font-size:13px}
+ .desktop-head>div:last-child{font-size:9px}
+ .layout{grid-template-columns:1fr;padding:4px;gap:4px}
+ .sidebar{grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:4px}
+ .nav{min-height:34px;font-size:10px;padding:4px 2px;text-align:center}
+ .panel{padding:7px}
+ .panel h1{font-size:14px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .metric{min-height:66px;padding:6px}
+ .metric span{font-size:10px;margin-bottom:5px}
+ .metric strong{font-size:16px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid label{font-size:10px}
+ .form-grid input,.form-grid select{font-size:11px;min-height:27px}
+}
+@media(max-width:430px){
+ .desktop-head{align-items:flex-start;flex-direction:column}
+ .desktop-head>div:last-child{width:100%;text-align:right}
+ .sidebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section-head{align-items:stretch}
+ .section-head h1{flex-basis:100%}
+}
+
+/* Screenshot reference: Windows 98 mine dashboard */
+.desktop-head{height:56px;padding:5px 16px;background:#000080;border:3px solid #d6d6d6;border-bottom:0;box-shadow:inset 1px 1px #fff,inset -2px -2px #555;display:flex;align-items:center;justify-content:space-between}
+.brand-line{display:flex;align-items:center;gap:12px}.brand-line b{font-size:23px;color:#fff;text-shadow:1px 1px #222}.brand-mark{display:grid;place-items:center;width:30px;height:30px;background:linear-gradient(135deg,#d9e8ff,#667a9d);border:2px outset #ddd;color:#17234b;font-size:20px}.user-strip{font-size:12px;color:#dce7ff}
+.quickbar{height:88px;padding:10px 14px;display:flex;align-items:center;gap:12px;background:#c0c0c0;border:3px solid;border-color:#fff #555 #555 #fff;box-shadow:1px 1px #222}.quickbar .nav,.quickbar .raised{min-width:145px;height:66px;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center}.quick-clock{margin-right:auto;min-width:285px;height:62px;padding:12px 18px;border:3px inset #eee;background:#d4d0c8;text-align:center;font-size:21px;font-weight:bold}
+.layout{direction:ltr;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 147px);gap:0}.sidebar{direction:rtl;padding:12px 10px;background:#c0c0c0;border:3px solid;border-color:#fff #555 #555 #fff;gap:8px}.sidebar .nav{height:78px;min-height:65px;font-size:20px;font-weight:bold;text-align:center;display:flex;align-items:center;justify-content:center;background:#d4d0c8;border:3px outset #eee;box-shadow:1px 2px #333}.sidebar .nav.active{background:#214f9f;color:white;border:3px inset #eee}
+.content{direction:rtl;padding:10px;background:#c0c0c0;min-width:0}.panel{min-height:calc(100vh - 170px);padding:12px;background-color:#c0c0c0;background-image:linear-gradient(135deg,#aebbd0 0%,#d4d0c8 48%,#a7a7a7 100%);border:3px outset #eee;box-shadow:2px 2px #555}.panel h1{background:#000080;color:#fff;padding:8px 14px;border:2px outset #ddd;font-size:22px;margin:-1px -1px 12px}
+.section-head{min-height:78px;justify-content:center;gap:20px}.section-head h1{display:none}.section-head label{font-size:20px;font-weight:bold}.section-head input{min-width:180px;height:48px;font-size:20px;text-align:center}.section-head .raised{height:58px;font-size:20px;font-weight:bold}
+.cards{direction:rtl;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 0 18px}.metric{min-height:142px;padding:16px 10px;background:#d4d0c8;border:4px outset #f5f5f5;box-shadow:1px 2px #555;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center}.metric span{font-size:22px;font-weight:bold;color:#111}.metric strong{font-size:34px;color:#000080}
+#dashboard h2{background:#000080;color:white;padding:7px 12px;border:2px outset #ddd;font-size:20px;margin:10px 0 6px}.table-wrap{background:#d4d0c8;border:3px inset #eee;padding:2px}table{width:100%;border-collapse:collapse;background:#d4d0c8;font-size:17px}th,td{border:2px solid #333;padding:7px 5px;text-align:center}th{background:#d4d0c8;font-size:18px;font-weight:bold}td{background:#e2e2e2}.hint{background:rgba(212,208,200,.9);padding:7px}
+.raised,.nav{border-radius:0}
+@media(max-width:850px){.desktop-head{height:auto;min-height:54px}.brand-line b{font-size:16px}.user-strip{display:none}.quickbar{height:auto;min-height:60px;flex-wrap:wrap;padding:6px;gap:6px}.quickbar .nav,.quickbar .raised{min-width:calc(50% - 6px);height:44px;font-size:14px}.quick-clock{min-width:100%;height:42px;font-size:15px;padding:7px}.layout{display:flex;flex-direction:column;min-height:0}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.sidebar .nav{height:52px;min-height:0;font-size:13px;padding:4px}.content{padding:6px}.panel{min-height:0;padding:8px}.panel h1{font-size:17px}.section-head{gap:7px;justify-content:space-between}.section-head label{font-size:14px}.section-head input{min-width:130px;height:40px}.section-head .raised{height:42px;font-size:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{min-height:92px;padding:8px 4px;gap:5px}.metric span{font-size:14px}.metric strong{font-size:23px}table{font-size:12px}th{font-size:12px}th,td{padding:5px 3px}}
+
+
+/* Live dashboard layout: classic Windows 98 inspired by the approved reference */
+.desktop-head{height:52px;background:#000080;color:#fff;border:3px ridge #d4d0c8;padding:5px 12px}
+.desktop-head b{font-size:18px;letter-spacing:0}
+.brand-line{display:flex;align-items:center;gap:10px}
+.brand-mark{display:inline-grid;place-items:center;width:25px;height:25px;background:#c0c0c0;color:#000080;border:2px ridge #fff;font-size:17px}
+.user-strip{font-size:11px;color:#fff}
+.quickbar{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 10px;background:#c0c0c0;border:3px ridge #eee;flex-wrap:wrap}
+.quickbar .raised,.quickbar .nav{min-width:118px;min-height:40px;text-align:center;font-size:14px;font-weight:bold}
+.quick-clock{margin-right:auto;min-width:210px;text-align:center;padding:8px;background:#ddd;border:3px ridge #fff;font-weight:bold}
+.server-clock{background:transparent;color:#111;border:0;padding:0;margin:0;font-size:14px}
+.layout{grid-template-columns:230px minmax(0,1fr);gap:7px;padding:7px;min-height:calc(100vh - 110px)}
+.sidebar{gap:7px;padding:8px;background:#c0c0c0;border:3px ridge #fff}
+.sidebar .nav{min-height:57px;text-align:center;font-size:15px;font-weight:bold;padding:9px 7px}
+.sidebar .nav.active{background:#234f9a;color:#fff;border:3px ridge #ddd}
+.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان";white-space:pre;text-align:center;line-height:1.8;font-weight:bold;font-size:16px;color:#f2c64d;background:#171717;border:3px ridge #777;padding:14px 5px;margin-top:auto}
+.content{padding:0}
+.panel{padding:10px;background:rgba(192,192,192,.96);border:3px ridge #fff;min-height:calc(100vh - 125px)}
+.panel h1{font-size:19px;padding:7px 12px;background:#000080;color:#fff;border:2px ridge #ddd}
+.panel h2{font-size:16px;background:#000080;color:#fff;padding:6px 10px;margin:12px 0 7px}
+.section-head{min-height:68px;padding:8px 12px;background:#c0c0c0;border:3px ridge #eee;gap:12px}
+.section-head h1{margin:0 auto 0 0;flex:1}
+.section-head label{font-size:15px;font-weight:bold}
+.section-head input{font-size:15px;min-width:130px}
+.section-head .raised{font-size:14px;min-height:42px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.metric{min-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#d4d4d8;border:4px ridge #fff;padding:9px}
+.metric span{font-size:17px;font-weight:bold;color:#111;margin:0 0 8px}
+.metric strong{font-size:27px;color:#000080}
+.table-wrap{border:3px ridge #fff;background:#eee}
+table{font-size:14px;min-width:680px}
+th,td{padding:8px 7px}
+th{font-size:14px;font-weight:bold;background:#c0c0c0}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#d0d0d0;border:3px ridge #fff}
+.form-grid label{font-size:14px}
+.form-grid input,.form-grid select{font-size:14px;min-height:34px}
+.form-grid .wide{grid-column:1/-1}
+.analysis-controls{background:#d0d0d0;border:3px ridge #fff}
+@media(max-width:850px){
+ .desktop-head{height:auto;min-height:48px;align-items:flex-start;flex-direction:column}
+ .quickbar{gap:5px}.quickbar .raised,.quickbar .nav{min-width:calc(50% - 5px);flex:1}
+ .quick-clock{width:100%;margin:0}
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar:after{grid-column:1/-1}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{min-height:0}
+}
+@media(max-width:480px){
+ .cards{grid-template-columns:1fr 1fr;gap:6px}
+ .metric{min-height:82px;padding:5px}
+ .metric span{font-size:12px}.metric strong{font-size:20px}
+ .sidebar .nav{font-size:12px;min-height:45px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .wide{grid-column:auto}
+}
+
+.statusbar{display:flex;align-items:center;gap:12px;min-height:34px;padding:5px 12px;background:#c0c0c0;border:3px ridge #eee;font-size:12px}
+.status-led{width:15px;height:15px;border-radius:50%;background:#20b52a;border:2px ridge #ddd;box-shadow:0 0 2px #064}
+.status-spacer{flex:1}
+@media(max-width:520px){.statusbar{flex-wrap:wrap;font-size:10px;gap:7px}.status-spacer{display:none}}
+
+/* Exact desktop composition: nested classic Windows windows, fixed desktop canvas */
+html,body{margin:0;min-height:100%;background:#c0c0c0;font-family:Tahoma,Arial,sans-serif}
+body{min-width:1180px;background:#c0c0c0}
+.desktop-head{height:56px;min-height:56px;background:#000080;border:3px ridge #e5e5e5;border-bottom:0;padding:4px 12px;display:flex;align-items:center;justify-content:space-between}
+.desktop-head b{font-size:23px;line-height:1.2;color:#fff}
+.brand-mark{width:30px;height:30px}
+.quickbar{height:88px;min-height:88px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 14px;background:#c0c0c0;border:3px ridge #eee}
+.quickbar .nav,.quickbar .raised{height:68px;min-height:68px;min-width:150px;padding:8px 16px;font-size:20px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.quick-clock{margin-right:auto;min-width:285px;height:62px;padding:12px 16px;font-size:21px;border:3px inset #eee;background:#d4d0c8;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.layout{direction:ltr;display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;padding:7px 8px 6px;min-height:calc(100vh - 186px)}
+.sidebar{direction:rtl;display:flex;flex-direction:column;gap:8px;padding:10px;background:#c0c0c0;border:3px ridge #eee;min-width:0}
+.sidebar .nav{height:78px;min-height:72px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:20px;font-weight:bold;white-space:nowrap;background:#c0c0c0;border:3px outset #eee;box-shadow:1px 2px 2px #444}
+.sidebar .nav.active{background:#2452a0;color:white;border:3px inset #eee}
+.content{direction:rtl;min-width:0;padding:10px;background:#c0c0c0}
+.panel{display:none;position:relative;min-height:calc(100vh - 210px);padding:7px 9px 12px;background:#c0c0c0;border:4px ridge #eee;box-shadow:2px 2px 2px #333}
+.panel.active{display:block}
+.window-titlebar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 12px;background:#000080;color:#fff;border:3px ridge #eee;font-size:23px;font-weight:bold;margin:0 0 6px}
+.window-controls{direction:ltr;display:flex;gap:4px}
+.window-controls b{display:grid;place-items:center;width:39px;height:34px;background:#c0c0c0;color:#111;border:3px outset #eee;font-family:Arial;font-size:24px;line-height:1}
+.section-head{height:88px;min-height:88px;display:flex;align-items:center;justify-content:center;gap:22px;padding:8px 14px;background:#c0c0c0;border:3px ridge #eee}
+.section-head h1{display:none}
+.section-head label{font-size:22px;font-weight:bold;white-space:nowrap}
+.section-head input{height:52px;min-width:230px;font-size:22px;text-align:center;background:#eee;border:3px inset #fff}
+.section-head .raised{height:68px;min-height:68px;min-width:260px;font-size:22px;font-weight:bold}
+.cards{direction:rtl;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+.metric{height:144px;min-height:144px;display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:8px;padding:12px 10px;background:#d4d0d8;border:5px outset #f7f7f7;box-shadow:2px 3px 2px #555;border-radius:0;text-align:center}
+.metric span{display:block;font-size:22px;font-weight:bold;color:#111;margin:0;max-width:60%}
+.metric strong{display:block;font-size:35px;font-weight:bold;color:#000080;white-space:nowrap}
+#dashboard h2{height:48px;display:flex;align-items:center;background:#000080;color:#fff;padding:6px 16px;border:3px ridge #ddd;font-size:22px;margin:10px 0 6px}
+.table-wrap{border:3px inset #eee;background:#d4d0c8;padding:2px;overflow:auto}
+#dashboard table{width:100%;min-width:850px;border-collapse:collapse;background:#ddd;font-size:19px}
+#dashboard th,#dashboard td{border:2px solid #333;padding:8px 6px;text-align:center}
+#dashboard th{background:#c0c0c0;font-size:20px;font-weight:bold}
+#dashboard td{background:#e2e2e2}
+#dashboard .hint{display:none}
+.panel>h1{height:48px;display:flex;align-items:center;background:#000080;color:#fff;padding:5px 14px;border:3px ridge #eee;font-size:22px;margin:0 0 12px}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;background:#d4d0c8;border:3px ridge #eee}
+.form-grid label{font-size:17px;gap:6px}
+.form-grid input,.form-grid select{min-height:40px;padding:7px;font-size:16px;border:3px inset #fff;background:#fff}
+.form-grid button{min-height:48px;font-size:18px}
+.analysis-controls{padding:14px;background:#d4d0c8;border:3px ridge #eee}
+.statusbar{height:36px;min-height:36px;display:flex;align-items:center;gap:14px;padding:4px 12px;background:#c0c0c0;border:3px ridge #eee;font-size:16px}
+.status-led{width:20px;height:20px}
+.status-spacer{flex:1}
+@media(max-width:900px){
+ body{min-width:1180px}
+ .layout{grid-template-columns:300px minmax(880px,1fr);min-height:calc(100vh - 186px)}
+ .sidebar{display:flex}
+ .sidebar .nav{height:78px;min-height:72px;font-size:20px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .metric{height:144px;min-height:144px}
+ .quickbar{flex-wrap:nowrap}
+ .desktop-head{flex-direction:row;align-items:center}
+}
+
+.metric{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:5px;align-items:center;justify-items:center}
+.metric-icon{grid-column:1;grid-row:1/3;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.metric-icon svg{width:100px;height:82px;filter:drop-shadow(1px 2px 1px #555)}
+.metric-label{grid-column:2;grid-row:1;max-width:none!important;font-size:21px!important;white-space:nowrap}
+.metric strong{grid-column:2;grid-row:2;font-size:34px}
+@media(max-width:900px){.metric{grid-template-columns:96px minmax(0,1fr)}.metric-icon svg{width:90px;height:74px}.metric-label{font-size:19px!important}.metric strong{font-size:30px}}
+
+
+/* Dashboard reference fidelity: large raised Windows-98 metric tiles */
+#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+#dashboard .metric{height:144px;min-height:144px;padding:10px 12px;background:linear-gradient(145deg,#e5e5e8 0%,#c9c9d0 100%);border:6px outset #f7f7f7;box-shadow:2px 3px 3px #444,inset 1px 1px #fff;display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center;justify-items:center}
+#dashboard .metric-icon{grid-column:1;grid-row:1/3;width:112px;height:112px;display:flex;align-items:center;justify-content:center}
+#dashboard .metric-icon img{display:block;width:108px;height:100px;object-fit:contain;image-rendering:auto;filter:drop-shadow(1px 2px 1px #555)}
+#dashboard .metric-label{grid-column:2;grid-row:1;font-size:23px!important;font-weight:900;max-width:none!important;white-space:nowrap;color:#111}
+#dashboard .metric strong{grid-column:2;grid-row:2;font-size:36px;font-weight:900;color:#000080;white-space:nowrap}
+#dashboard{background-color:#c0c0c0}
+#dashboard .section-head,#dashboard h2,#dashboard .table-wrap{position:relative}
+@media(max-width:900px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard .metric{grid-template-columns:100px minmax(0,1fr)}#dashboard .metric-icon{width:96px}#dashboard .metric-icon img{width:94px;height:90px}#dashboard .metric-label{font-size:20px!important}#dashboard .metric strong{font-size:30px}}
+
+
+/* Final reference layout: quarry photo, Windows raised controls and exact six-card order */
+#dashboard.panel{
+ background-color:#c0c0c0;
+ background-image:linear-gradient(90deg,rgba(192,192,192,.30),rgba(192,192,192,.82) 20%,rgba(192,192,192,.94) 100%),url("https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1250&h=1250&q=88");
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+#dashboard .window-titlebar{background:#000080;border:3px ridge #eee;height:48px}
+#dashboard .section-head{background:rgba(192,192,192,.94)}
+#dashboard .metric{background:rgba(212,212,216,.96)}
+#dashboard .metric-label{font-size:23px!important}
+#dashboard .metric strong{font-size:36px}
+#dashboard #daily-table{min-width:780px}
+#dashboard #daily-table th{font-size:19px}
+#dashboard #daily-table td{font-size:19px;font-weight:600}
+.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان\A ▲ ▲ ▲";white-space:pre;line-height:1.55;text-align:center;color:#f4c84a;background:linear-gradient(160deg,#161616,#303030);border:3px ridge #777;padding:12px 4px;margin-top:auto;font-size:17px;font-weight:900}
+@media(max-width:900px){
+ #dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dashboard .metric{grid-template-columns:88px minmax(0,1fr);height:118px;min-height:118px}
+ #dashboard .metric-icon img{width:82px;height:80px}
+ #dashboard .metric-label{font-size:17px!important}
+ #dashboard .metric strong{font-size:24px}
+}
+
+
+
+.permission-user{background:#d4d0c8;border:3px ridge #eee;padding:10px;margin:10px 0}
+.permission-user h3{margin:0 0 8px}
+.permission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+.permission-grid label{display:flex;align-items:center;gap:5px;font-size:12px}
+.permission-grid input{width:16px;height:16px}
+.permission-status{margin-right:12px;color:#075c18;font-weight:bold}
+@media(max-width:700px){.permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+
+/* Repair sidebar icon sizing and restore dashboard to its original, unscaled layout */
+.sidebar .nav{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-width:0;
+ min-height:43px;
+ padding:7px 8px;
+ text-align:right;
+ white-space:nowrap;
+}
+.sidebar .nav img{
+ display:block!important;
+ width:34px!important;
+ height:34px!important;
+ min-width:34px!important;
+ max-width:34px!important;
+ max-height:34px!important;
+ flex:0 0 34px!important;
+ object-fit:contain!important;
+}
+/* Dashboard shares the single page-wide scale. */
+#dashboard .table-wrap{overflow-x:auto;max-width:100%}
+#dashboard #daily-table{width:100%;min-width:0;table-layout:fixed}
+@media(min-width:761px){
+ .layout{grid-template-columns:190px minmax(0,1fr);min-height:calc(100vh - 54px)}
+ .sidebar{display:flex;flex-direction:column;overflow:hidden}
+ .content{min-width:0;overflow:auto}
+ #dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+
+/* Operator dashboard: half-size desktop window centered in the browser. */
+@media (min-width: 761px) {
+  html:has(body > .desktop-head) {
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+    background: #c0c0c0;
+  }
+  body:has(> .desktop-head):not(.manager-view) {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1180px;
+    min-width: 1180px;
+    min-height: 0;
+    margin: 0;
+    zoom: 1;
+    transform: translateX(-50%) scale(.72);
+    transform-origin: top center;
+  }
+
+  /* Give long sidebar labels enough room instead of clipping their text. */
+  .layout { grid-template-columns: 250px minmax(0,1fr); }
+  .sidebar { min-width: 0; padding: 8px; gap: 7px; }
+  .sidebar .nav {
+    height: auto;
+    min-height: 58px;
+    padding: 6px 5px;
+    gap: 5px;
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .sidebar .nav img {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    flex-basis: 28px !important;
+  }
+
+  /* Let the report link and month controls size to their own text. */
+  .section-head {
+    height: auto;
+    min-height: 88px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .section-head label { font-size: 17px; }
+  .section-head input { min-width: 130px; width: 150px; height: 42px; font-size: 16px; }
+  .section-head .raised {
+    height: auto;
+    min-height: 42px;
+    min-width: 0;
+    width: auto;
+    max-width: 270px;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  #print-monthly-report { display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* Persian company plaque with a clean, correctly rendered label. */
+.sidebar:after {
+  content: "تعاونی و معدنی زرین ماسه";
+  display: flex;
+  min-height: 132px;
+  padding: 10px 5px 56px;
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: center;
+  background-color: #171717;
+  background-image: url("/static/golden-mountain.svg");
+  background-repeat: no-repeat;
+  background-position: center bottom 5px;
+  background-size: 96% 52px;
+  border: 3px ridge #777;
+  color: #f4c84a;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.55;
+  text-align: center;
+  direction: rtl;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Larger, bolder data-entry controls for the operator interface. */
+@media (min-width: 761px) {
+  body:has(> .desktop-head):not(.manager-view) input,
+  body:has(> .desktop-head):not(.manager-view) select,
+  body:has(> .desktop-head):not(.manager-view) textarea {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  body:has(> .desktop-head):not(.manager-view) label {
+    font-size: 17px;
+    font-weight: 700;
+  }
+}
+
+/* Daily report edit action and clean print link. */
+#print-monthly-report { text-decoration: none !important; }
+.daily-edit-btn { padding: 5px 10px; min-width: 62px; font-weight: 700; }
+.daily-form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+/* Manager-controlled operator buttons stay visible but appear inactive when disabled. */
+.operator-disabled{opacity:.38!important;filter:grayscale(1)!important;cursor:not-allowed!important;box-shadow:none!important;}
+.operator-disabled:hover{filter:grayscale(1)!important;}
+
+
+/* Daily create/edit forms open in focused modal windows, keeping long forms off the page. */
+.day-edit-overlay[hidden]{display:none!important}
+.day-edit-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.66);overflow:auto;padding:18px;box-sizing:border-box;display:block}
+.day-edit-dialog{width:min(1100px,100%);margin:20px auto;background:#d4d0c8;color:#222;border:4px ridge #eee;padding:16px;box-shadow:0 10px 40px #0008;box-sizing:border-box}
+.day-edit-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000080;color:#fff;border:3px ridge #eee;padding:8px 12px;margin-bottom:12px}
+.day-edit-modal-head h2{margin:0;font-size:20px}
+.daily-create-dialog .form-grid{margin:0}
+.daily-open-btn{min-height:54px;padding:10px 24px;font-size:19px;font-weight:800}
+.daily-modal-footer{display:flex;justify-content:flex-start;margin-top:12px}
+#unified-day-editor .day-edit-dialog{max-width:1100px}
+#unified-day-editor .day-edit-dialog .section-head{height:auto;min-height:58px;flex-wrap:wrap}
+@media(max-width:760px){
+ .day-edit-overlay{padding:7px}
+ .day-edit-dialog{margin:6px auto;padding:9px;max-height:calc(100vh - 14px);overflow:auto}
+ .day-edit-modal-head h2{font-size:16px}
+ .daily-create-dialog .form-grid{grid-template-columns:1fr}
+ .daily-create-dialog .form-grid .wide{grid-column:1}
+ .daily-open-btn{width:100%}
+}
+
+#dashboard .metric-label{justify-self:center;text-align:center;width:100%;max-width:100%!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:0 3px;box-sizing:border-box}
+#dashboard .metric{column-gap:5px}
+.day-edit-overlay{padding:8px;overflow-y:auto}
+.day-edit-dialog{margin:6px auto;padding:10px;max-height:calc(100vh - 16px);overflow-y:auto}
+.day-edit-modal-head{margin-bottom:7px;padding:6px 9px}
+.day-edit-modal-head h2{line-height:1.25}
+.day-edit-dialog .form-grid{gap:7px;padding:8px}
+.day-edit-dialog .form-grid label{gap:3px;line-height:1.25}
+.day-edit-dialog .form-grid input,.day-edit-dialog .form-grid select{min-height:32px;padding:4px 6px}
+.day-edit-dialog .form-grid button{min-height:38px}
+.day-edit-record{margin:7px 0}
+.day-edit-record .form-grid{gap:6px;padding:7px}
+.drilling-groups{display:flex;flex-direction:column;gap:7px}
+.drilling-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.drilling-group-grid label{display:flex;flex-direction:column;gap:3px}
+@media(max-width:760px){.drilling-group-grid{grid-template-columns:1fr 1fr}.day-edit-dialog{max-height:calc(100vh - 10px);padding:7px}.day-edit-dialog .form-grid{gap:6px;padding:7px}}
+
+
+/* Final correction: keep the electricity tile label and value inside its own card. */
+#dashboard .metric:nth-child(7){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:26px auto auto!important;
+  gap:2px!important;
+  align-content:center!important;
+  justify-items:center!important;
+  align-items:center!important;
+  padding:7px 8px!important;
+  overflow:hidden!important;
+}
+#dashboard .metric:nth-child(7) .metric-icon{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;height:26px!important;min-height:0!important;
+  justify-content:center!important;align-items:center!important;
+  font-size:23px!important;line-height:1!important;
+}
+#dashboard .metric:nth-child(7) .metric-label{
+  grid-column:1!important;grid-row:2!important;
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0 2px!important;
+  text-align:center!important;justify-self:center!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  word-break:normal!important;line-height:1.2!important;
+  font-size:20px!important;
+}
+#dashboard .metric:nth-child(7) strong{
+  grid-column:1!important;grid-row:3!important;
+  max-width:100%!important;white-space:normal!important;
+  text-align:center!important;font-size:27px!important;line-height:1.15!important;
+}
+@media(max-width:900px){
+ #dashboard .metric:nth-child(7){grid-template-rows:22px auto auto!important}
+ #dashboard .metric:nth-child(7) .metric-label{font-size:16px!important}
+ #dashboard .metric:nth-child(7) strong{font-size:22px!important}
+}
+
+/* Allow the whole HTML page to scroll vertically when content exceeds the viewport. */
+@media(min-width:761px){
+ html:has(body > .desktop-head){
+   min-height:100%;
+   height:auto!important;
+   overflow-x:hidden!important;
+   overflow-y:auto!important;
+ }
+ body:has(> .desktop-head):not(.manager-view){
+   position:relative!important;
+   top:0!important;
+   left:50%!important;
+   min-height:calc(100vh / .72)!important;
+   overflow:visible!important;
+   transform:translateX(-50%) scale(.72)!important;
+   transform-origin:top center!important;
+ }
+ .layout{overflow:visible!important}
+ .content{overflow:visible!important}
+}
+
+/* Keep the main application window centered while allowing page scrolling. */
+@media(min-width:761px){
+ html:has(body > .desktop-head){overflow-x:hidden!important;overflow-y:auto!important}
+ body:has(> .desktop-head):not(.manager-view){
+  position:relative!important;top:auto!important;left:auto!important;
+  width:1180px!important;min-width:1180px!important;
+  margin:0 auto!important;min-height:0!important;
+  zoom:.72!important;transform:none!important;transform-origin:top center!important;
+ }
+}
+
+
+/* Mobile login page: fit the sign-in form to the phone viewport. */
+html:has(body.login-bg){
+  width:100%!important;
+  min-width:0!important;
+  overflow-x:hidden!important;
+}
+body.login-bg{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100vh!important;
+  min-height:100svh!important;
+  margin:0!important;
+  padding:16px!important;
+  position:static!important;
+  left:auto!important;
+  transform:none!important;
+  zoom:1!important;
+  overflow-x:hidden!important;
+}
+.login-bg .login-window{
+  width: min(420px, 100%)!important;
+  max-width:100%!important;
+  margin:auto!important;
+}
+.login-bg .titlebar{
+  font-size:clamp(13px, 4vw, 16px)!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere;
+}
+.login-bg .pad{
+  padding:clamp(14px, 5vw, 22px)!important;
+}
+.login-bg .pad h2{
+  font-size:18px!important;
+  margin:0 0 14px!important;
+}
+.login-bg .pad form{
+  gap:12px!important;
+}
+.login-bg .login-window label{
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+.login-bg .login-window input{
+  width:100%!important;
+  min-width:0!important;
+  min-height:44px!important;
+  padding:9px 10px!important;
+  font-size:16px!important;
+}
+.login-bg .login-window button{
+  width:100%!important;
+  min-height:46px!important;
+  font-size:16px!important;
+  margin-top:4px;
+}
+
+
+/* Requested adjustment: reduce only operator dashboard card typography by 50%.
+   Tile dimensions, padding, grid, icons and spacing remain unchanged. */
+#dashboard .metric-label{font-size:11.5px!important}
+#dashboard .metric strong{font-size:18px!important}
+#dashboard .metric:nth-child(7) .metric-label{font-size:10px!important}
+#dashboard .metric:nth-child(7) strong{font-size:13.5px!important}
+@media(max-width:900px){
+  #dashboard .metric-label{font-size:8.5px!important}
+  #dashboard .metric strong{font-size:12px!important}
+  #dashboard .metric:nth-child(7) .metric-label{font-size:8px!important}
+  #dashboard .metric:nth-child(7) strong{font-size:11px!important}
+}
+
+
+/* Readability correction for dashboard metric cards.
+   Keep the existing card dimensions and icon sizes; restore legible Persian text. */
+#dashboard .metric-label{
+  font-size:16px!important;
+  line-height:1.35!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  text-align:center!important;
+}
+#dashboard .metric strong{
+  font-size:25px!important;
+  line-height:1.25!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-align:center!important;
+}
+#dashboard .metric:nth-child(7) .metric-label{font-size:14px!important;line-height:1.3!important}
+#dashboard .metric:nth-child(7) strong{font-size:20px!important;line-height:1.2!important}
+@media(max-width:900px){
+  #dashboard .metric-label{font-size:13px!important}
+  #dashboard .metric strong{font-size:19px!important}
+  #dashboard .metric:nth-child(7) .metric-label{font-size:12px!important}
+  #dashboard .metric:nth-child(7) strong{font-size:16px!important}
+}
+
+
+/* Uniform, compact typography and layout for every dashboard metric card.
+   All nine cards use the same two-column structure; no card-specific grid rows. */
+#dashboard .metric{
+  display:grid!important;
+  grid-template-columns:minmax(68px,0.82fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:7px!important;
+  row-gap:2px!important;
+  align-items:center!important;
+  justify-items:center!important;
+  padding:7px 8px!important;
+  overflow:hidden!important;
+}
+#dashboard .metric .metric-icon{
+  grid-column:1!important;
+  grid-row:1/3!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  font-size:clamp(25px,2.4vw,36px)!important;
+  line-height:1!important;
+}
+#dashboard .metric .metric-icon img{
+  display:block!important;
+  width:100%!important;
+  max-width:88px!important;
+  height:100%!important;
+  max-height:82px!important;
+  object-fit:contain!important;
+}
+#dashboard .metric .metric-label{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  align-items:end!important;
+  justify-content:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 2px!important;
+  font-family:Tahoma,Arial,sans-serif!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1.3!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+}
+#dashboard .metric strong{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:flex!important;
+  align-items:start!important;
+  justify-content:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 2px!important;
+  font-size:21px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+@media(max-width:900px){
+ #dashboard .metric{grid-template-columns:minmax(52px,.72fr) minmax(0,1fr)!important;column-gap:5px!important;padding:6px!important}
+ #dashboard .metric .metric-icon img{max-width:68px!important;max-height:64px!important}
+ #dashboard .metric .metric-label{font-size:12px!important;line-height:1.25!important}
+ #dashboard .metric strong{font-size:17px!important;line-height:1.2!important}
+}
+
+
+/* Electricity KPI: icon above its compact label and value. */
+#dashboard .metric-electricity{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:34px minmax(0,1fr) minmax(0,1fr)!important;
+  row-gap:1px!important;
+}
+#dashboard .metric-electricity .metric-icon{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;height:32px!important;min-height:0!important;
+  font-size:27px!important;
+}
+#dashboard .metric-electricity .metric-label{
+  grid-column:1!important;grid-row:2!important;
+  font-size:12px!important;line-height:1.15!important;
+  align-items:center!important;
+}
+#dashboard .metric-electricity strong{
+  grid-column:1!important;grid-row:3!important;
+  font-size:15px!important;line-height:1.15!important;
+  align-items:center!important;
+}
+
+
+/* Desktop: place the remaining viewport space inside the work panel, below its content. */
+@media(min-width:761px){
+ .layout{
+  min-height:calc(100vh - 186px)!important;
+  height:auto!important;
+  align-items:stretch!important;
+ }
+ .sidebar,.content{align-self:stretch!important}
+ .panel.active{
+  height:auto!important;
+  min-height:calc(100vh - 210px)!important;
+ }
+}
+
+/* Add a deliberate gap before the golden company plaque, below the Cadastral button. */
+.sidebar:after{
+ margin-top:18px!important;
+ flex-shrink:0;
+}
+
+/* Dashboard bottom edge: keep exactly one card-gap below the last card row. */
+@media(min-width:761px){
+ #dashboard.panel.active{
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:16px!important;
+ }
+ #dashboard .cards{
+  margin-bottom:0!important;
+ }
+}
+
+/* Align the sidebar window with the dashboard window; leave 16px below the black plaque. */
+@media(min-width:761px){
+ .layout{align-items:stretch!important}
+ .content{padding-bottom:0!important;align-self:stretch!important}
+ .sidebar{
+  height:100%!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  padding-bottom:13px!important;
+ }
+ .sidebar:after{
+  margin-bottom:0!important;
+  flex-shrink:0!important;
+ }
+ #dashboard.panel.active{margin-bottom:0!important}
+}
+
+/* Final desktop alignment: sidebar follows the dashboard's actual height, not viewport height. */
+@media(min-width:761px){
+ .layout{
+  min-height:0!important;
+  height:auto!important;
+  align-items:stretch!important;
+  grid-auto-rows:auto!important;
+ }
+ .content{
+  padding-top:10px!important;
+  padding-bottom:0!important;
+  align-self:stretch!important;
+ }
+ #dashboard.panel.active{
+  height:auto!important;
+  min-height:0!important;
+  margin-bottom:0!important;
+ }
+ .sidebar{
+  height:auto!important;
+  min-height:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  padding-bottom:13px!important;
+ }
+ .sidebar:after{
+  margin-bottom:0!important;
+  flex-shrink:0!important;
+ }
+}
+
+
+/* Precise requested adjustment: shorten the desktop sidebar by 15px and keep
+   the black/golden company plaque exactly 15px above its lower edge. */
+@media(min-width:761px){
+ .sidebar{
+  height:calc(100% - 15px)!important;
+  min-height:0!important;
+  align-self:start!important;
+  padding-bottom:0!important;
+  box-sizing:border-box!important;
+ }
+ .sidebar:after{
+  margin-bottom:15px!important;
+  flex-shrink:0!important;
+ }
+}
+
+
+/* Final visual alignment: 15px plaque inset and sidebar 15px shorter. */
+@media(min-width:761px){
+ .sidebar{
+  height:calc(100% - 15px)!important;
+  min-height:0!important;
+  align-self:start!important;
+  padding-bottom:0!important;
+ }
+ .sidebar:after{
+  margin-top:18px!important;
+  margin-bottom:12px!important;
+  flex-shrink:0!important;
+ }
+}

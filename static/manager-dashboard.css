@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+body.manager-view{--gold:#e7a91d;--gold2:#ffd16a;--black:#050607;--panel:#151719;--line:#8c6725;background:var(--black)!important;color:#f8f6ef!important;font-family:Vazirmatn,Tahoma,Arial,sans-serif;margin:0;min-width:0!important;padding-bottom:82px}
+body.manager-view *{box-sizing:border-box}
+.manager-top{height:86px;background:linear-gradient(110deg,#020303,#111315 65%,#030303);border-bottom:2px solid #b98620;display:flex;align-items:center;gap:12px;padding:8px 15px;position:relative}
+.manager-brandmark{width:76px;flex:0 0 76px;line-height:0;filter:drop-shadow(0 0 7px #d99a25)}.manager-brandmark svg{display:block;width:100%;height:auto}
+.manager-brand{flex:1;text-align:center}.manager-brand h1{font-size:21px;line-height:1.45;color:#e9ad25;margin:0;font-weight:900}.manager-brand small{font-size:12px;color:#f4d18a}
+.manager-bell{position:relative;border:0;background:transparent;color:#fff;font-size:27px;width:42px}.manager-bell i{position:absolute;top:-2px;right:0;background:#e21c24;color:white;font-style:normal;font-size:10px;border-radius:50%;width:19px;height:19px;display:grid;place-items:center}
+.manager-main{max-width:520px;margin:0 auto;padding:0 9px;display:grid;gap:10px}
+.manager-hero{height:clamp(150px,36.7vw,260px);margin:0 -9px;position:relative;background-image:linear-gradient(180deg,#05060735 0%,#05060708 48%,#05060735 100%),url('/static/manager-quarry-bg.jpg');background-size:cover;background-position:center 53%;background-repeat:no-repeat;overflow:hidden;border-bottom:1px solid #b98a2d;box-shadow:inset 0 -14px 25px #0005}
+.manager-hero:before{content:none}
+.manager-hero:after{content:none}
+.manager-toolbar{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:12px 12px;direction:rtl;max-width:510px;margin:0 auto}
+.manager-toolbar label{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:linear-gradient(160deg,#22282dcc,#080b0fee 60%,#020303f5);border:1.5px solid #9b8a68;border-radius:13px;padding:10px 12px;font-size:12px;color:#fff;box-shadow:inset 0 2px 3px #ffffff2b,0 4px 12px #0009}
+.manager-toolbar select{flex:1;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-weight:800;outline:none;text-align:center;appearance:none}.manager-toolbar select option{background:#161616;color:#fff}
+.manager-toolbar button{flex:0 0 auto;border:1.5px solid #fff0b1;border-radius:13px;background:linear-gradient(180deg,#ffe9a0 0%,#f5bd3f 38%,#bd7908 100%);color:#17120a;padding:11px 15px;font:800 12px Vazirmatn,Tahoma,sans-serif;box-shadow:inset 0 2px 3px #fff9,0 4px 12px #0009;text-shadow:0 1px #fff6}.manager-toolbar button span{font-size:17px}
+.manager-hero-caption{display:none}
+.manager-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.manager-kpi{min-height:116px;border-radius:16px;border:1.5px solid #b58a32;padding:10px 8px 8px;position:relative;overflow:hidden;box-shadow:inset 0 1px 10px #ffffff19,0 3px 8px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.manager-kpi:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff17,transparent 42%,#0003);pointer-events:none}
+.manager-kpi .kpi-icon{font-size:22px;line-height:1.1;margin-bottom:3px}.manager-kpi .kpi-label{font-size:11px;font-weight:700;line-height:1.5}.manager-kpi strong{font-size:22px;font-weight:900;line-height:1.6;white-space:nowrap}.manager-kpi small{font-size:9px;opacity:.88}
+.kpi-work{background:linear-gradient(145deg,#087a38,#063c23);border-color:#38a65b}.kpi-incoming{background:linear-gradient(145deg,#1262a9,#061d3c);border-color:#4d8fc7}.kpi-production{background:linear-gradient(145deg,#d79a19,#51320a);border-color:#f1c04d}.kpi-diesel{background:linear-gradient(145deg,#81218b,#2a123d);border-color:#c06ac5}.kpi-water{background:linear-gradient(145deg,#087b8e,#073444);border-color:#4ab7c7}.kpi-drilling{background:linear-gradient(145deg,#638b27,#203b16);border-color:#9cbd58}
+.kpi-progress{height:6px;border-radius:9px;background:#ffffff3b;width:95%;margin-top:6px;overflow:hidden}.kpi-progress i{display:block;width:82%;height:100%;background:#35e65d;border-radius:9px}
+.manager-panel{background:radial-gradient(ellipse at top,#242424,#101112 70%);border:1px solid #9a742c;border-radius:16px;padding:11px;box-shadow:inset 0 1px 12px #ffffff0b,0 3px 10px #0009;min-width:0}
+.manager-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.manager-panel h2{font-size:14px;color:#f2c04d;margin:0;font-weight:800}.manager-panel-head a{font-size:10px;color:#e9b94a;text-decoration:none}.manager-live-dot{font-size:9px;color:#9acb7b}.manager-gold-icon{font-size:23px;color:#f1b629}
+.manager-balance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.manager-balance>div{background:#202326;border:1px solid #35383b;border-radius:9px;padding:7px 4px;text-align:center}.manager-balance small{display:block;color:#b8b8b8;font-size:9px}.manager-balance strong{font-size:14px;color:#fff;display:inline-block;margin-top:4px}.manager-balance em{font-style:normal;color:#d2a13a;font-size:9px;margin-right:3px}
+.manager-chart-legend{display:flex;justify-content:center;gap:23px;font-size:10px;margin:10px 0 3px;color:#eee}.manager-chart-legend span{display:flex;align-items:center;gap:6px}.manager-chart-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}.legend-in{background:#32cf58}.legend-out{background:#efa915}
+.manager-chart-wrap{height:160px}.manager-chart-wrap canvas{width:100%;height:160px;display:block}.manager-note{font-size:9px;color:#999;margin:2px 0 0}
+.manager-operations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.manager-operation{min-height:67px;border-radius:10px;background:linear-gradient(145deg,#303234,#1b1d1e);border:1px solid #444;padding:8px 5px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px}.manager-operation span{font-size:10px;color:#eee}.manager-operation b{font-size:13px;color:#f7f4ec}
+.manager-days{display:grid;gap:5px}.manager-day{display:grid;grid-template-columns:75px 1fr auto;align-items:center;gap:7px;padding:7px 8px;background:#222527;border:1px solid #383b3d;border-radius:8px;font-size:10px}.manager-day b{color:#f0c45e}.manager-day small{color:#ddd}.manager-tag{border-radius:20px;padding:3px 7px;background:#145c31;color:#d6ffe0;font-size:9px}.manager-tag.warn{background:#694b12;color:#ffe5a2}
+.manager-alert-panel{border-color:#8b3a2f;background:linear-gradient(120deg,#28120f,#191313)}.manager-alert-symbol{width:25px;height:25px;border-radius:7px;background:#c91f24;color:white;display:grid;place-items:center;font-weight:900}.manager-alert{font-size:10px;padding:7px 8px;margin:5px 0;border-radius:8px;background:#39221b;color:#ffe4d5;line-height:1.8}.manager-alert.ok{background:#12351e;color:#d9ffe1}.manager-alert-panel p{font-size:10px}
+.manager-admin{background:#151719;border:1px solid #755722;border-radius:12px;padding:10px;font-size:12px}.manager-admin summary{font-weight:bold;color:#f0c45e;cursor:pointer}.manager-admin-body h3{font-size:12px;margin:14px 0 7px;color:#f0c45e}.manager-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.manager-admin-form label{font-size:10px;display:grid;gap:4px}.manager-admin input,.manager-admin select{width:100%;min-width:0;border:1px solid #5d5140;border-radius:8px;padding:8px;background:#242628;color:#fff;font:inherit}.manager-admin button{border:0;border-radius:8px;padding:8px;background:#dba72f;color:#16110a;font-weight:bold}
+.manager-permission-user{border-top:1px solid #444;padding:9px 0}.manager-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:10px}.manager-permission-grid label{display:flex;align-items:center;gap:4px}.manager-permission-grid input{width:auto}.manager-bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;height:72px;padding:5px max(8px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-around;align-items:center;background:linear-gradient(#111416,#030404);border-top:1px solid #6d5424;box-shadow:0 -5px 18px #000b}.manager-bottom-nav a,.manager-bottom-nav form{flex:1;min-width:0;text-align:center;text-decoration:none;color:#ddd;font-size:9px}.manager-bottom-nav button{border:0;background:transparent;color:#ddd;font:inherit}.manager-bottom-nav span{display:block;font-size:23px;line-height:1.2;margin-bottom:2px;color:#ddd}.manager-bottom-nav .active{background:linear-gradient(#ffdc7b,#c8860b);color:#15100a;border:1px solid #ffe29c;border-radius:14px;padding:5px 0;font-weight:900}.manager-bottom-nav .active span{color:#17120a}.manager-footer{display:none}
+@media(min-width:600px){.manager-main{max-width:760px}.manager-hero{height:230px}.manager-kpi{min-height:130px}.manager-bottom-nav{max-width:760px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:16px 16px 0 0}}
+@media(max-width:380px){.manager-brand h1{font-size:18px}.manager-brand small{font-size:10px}.manager-kpi{min-height:106px;padding:7px 4px}.manager-kpi strong{font-size:19px}.manager-kpi .kpi-label{font-size:10px}.manager-operations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* High-gloss finish matched to the reference dashboard */
+.manager-top{background:linear-gradient(180deg,#202326 0%,#08090a 34%,#020303 100%);box-shadow:inset 0 1px 0 #ffffff32,0 4px 14px #000b}
+.manager-kpi{isolation:isolate;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -9px 16px #0008,0 4px 10px #000b}
+.manager-kpi:after{z-index:0;background:linear-gradient(155deg,#ffffff58 0%,#ffffff19 17%,transparent 42%,#00000022 72%,#00000055 100%);border-radius:inherit}
+.manager-kpi>*{position:relative;z-index:1}
+.kpi-work{background:linear-gradient(160deg,#23a84c 0%,#087333 28%,#00421e 72%,#002812 100%)}
+.kpi-incoming{background:linear-gradient(160deg,#3a8ed9 0%,#0755a0 28%,#062c5b 72%,#03162f 100%)}
+.kpi-production{background:linear-gradient(160deg,#ffd15a 0%,#c88708 27%,#79500a 72%,#392304 100%)}
+.kpi-diesel{background:linear-gradient(160deg,#c75ad0 0%,#7d2588 30%,#45134e 75%,#220b2b 100%)}
+.kpi-water{background:linear-gradient(160deg,#38c6d5 0%,#087e92 30%,#075061 75%,#032b36 100%)}
+.kpi-drilling{background:linear-gradient(160deg,#a6c94e 0%,#628e25 30%,#365b16 75%,#172d0b 100%)}
+.manager-panel{background:linear-gradient(145deg,#292b2d 0%,#17191b 22%,#0c0e10 100%);box-shadow:inset 0 2px 2px #ffffff28,inset 0 -5px 12px #0009,0 4px 12px #000b}
+.manager-operation{background:linear-gradient(155deg,#55585a 0%,#303335 26%,#17191a 100%);box-shadow:inset 0 1px 1px #ffffff40,inset 0 -5px 8px #0008}
+.manager-bottom-nav{background:linear-gradient(180deg,#272a2d 0%,#101214 28%,#020303 100%);box-shadow:inset 0 1px 0 #ffffff32,0 -5px 18px #000b}
+.manager-bottom-nav .active{background:linear-gradient(160deg,#fff0a7 0%,#f3bd3e 34%,#c78308 100%);box-shadow:inset 0 2px 3px #fff8,0 2px 9px #0009}
+
+
+/* Final crop: keep the quarry machinery visible and crop the controls baked into the source photo */
+.manager-hero{background-size:230% auto;background-position:center bottom;background-repeat:no-repeat}
+.manager-hero-caption{display:none}
+.manager-kpi{border-width:2px;border-radius:15px}
+.manager-kpi .kpi-label{font-size:12px}
+.manager-kpi strong{font-size:23px;text-shadow:0 2px 4px #0009}
+.manager-panel{border-width:1.5px}
+.manager-alert-panel{box-shadow:inset 0 1px 10px #ffffff12,0 3px 12px #000b}
+@media(max-width:430px){.manager-hero{height:188px}.manager-kpi{min-height:116px}}
+
+
+/* Real controls sit above the quarry photograph; mask the baked-in toolbar area in the source crop. */
+.manager-hero{isolation:isolate;background-position:center 58%;background-size:cover}
+.manager-hero:before{content:"";display:block;position:absolute;z-index:0;top:0;left:0;right:0;height:78px;background:linear-gradient(180deg,rgba(3,5,7,.88),rgba(3,5,7,.58));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+.manager-toolbar{position:relative;z-index:2;min-height:78px;padding:13px 12px}
+.manager-toolbar label{background:linear-gradient(160deg,#20262b,#080b0e 65%,#020304);border:1.5px solid #c6a35b;box-shadow:inset 0 2px 2px #ffffff35,0 3px 10px #000b}
+.manager-toolbar button{background:linear-gradient(160deg,#fff0a5 0%,#f2bd42 35%,#b87908 100%);border:1.5px solid #ffe8a2;box-shadow:inset 0 2px 3px #fff9,0 4px 10px #000b}
+.manager-hero-caption{z-index:2}
+
+@media(max-width:420px){.manager-hero{height:clamp(150px,37vw,190px)}.manager-toolbar{padding:12px 11px;gap:9px}.manager-toolbar label{padding:9px 10px;font-size:11px}.manager-toolbar button{padding:10px 12px;font-size:11px}}
+
+.manager-icon-defs{position:absolute;width:0;height:0;overflow:hidden}
+.manager-bell{display:grid;place-items:center;padding:0}
+.manager-bell>svg{width:32px;height:32px;filter:drop-shadow(0 2px 3px #000)}
+.manager-toolbar .toolbar-icon{width:27px;height:27px;flex:0 0 27px;color:#fff}
+.manager-kpi .kpi-icon{height:28px;display:grid;place-items:center;margin-bottom:4px}
+.manager-kpi .kpi-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.9;filter:drop-shadow(0 2px 2px #0009)}
+.manager-kpi{border-style:solid;border-width:2px;position:relative}
+.manager-kpi:before{content:"";position:absolute;left:8%;right:8%;top:2px;height:35%;border-radius:14px 14px 45% 45%;background:linear-gradient(180deg,#ffffff45,#ffffff08 55%,transparent);pointer-events:none;z-index:0}
+.manager-kpi:after{background:linear-gradient(145deg,#ffffff55 0%,#ffffff1b 12%,transparent 34%,#00000012 60%,#00000065 100%)}
+.kpi-work{background:linear-gradient(155deg,#35d66a 0%,#0b963f 22%,#00642d 56%,#003719 100%);border-color:#5be783;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001b0c,0 0 7px #20bb5a66,0 5px 10px #000b}
+.kpi-incoming{background:linear-gradient(155deg,#65b8ff 0%,#1476d0 22%,#06488c 58%,#031b3e 100%);border-color:#6bb8f5;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001026,0 0 7px #258fe766,0 5px 10px #000b}
+.kpi-production{background:linear-gradient(155deg,#ffe18a 0%,#e5a51b 22%,#a66b06 58%,#4b2c02 100%);border-color:#ffdb68;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #291700,0 0 8px #d89a2566,0 5px 10px #000b}
+.kpi-diesel{background:linear-gradient(155deg,#ef9cf3 0%,#a83ab4 22%,#70207c 58%,#2c0c3c 100%);border-color:#e18bea;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #19071e,0 0 8px #c34acb66,0 5px 10px #000b}
+.kpi-water{background:linear-gradient(155deg,#79e8f1 0%,#159fb3 22%,#087185 58%,#03303d 100%);border-color:#6ee4ec;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #00151c,0 0 8px #23c5d566,0 5px 10px #000b}
+.kpi-drilling{background:linear-gradient(155deg,#c7ed75 0%,#83b832 22%,#4b791d 58%,#1b350d 100%);border-color:#b8df65;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #0c1c05,0 0 8px #9dcc3e66,0 5px 10px #000b}
+.manager-kpi strong{font-weight:900;color:#fff;text-shadow:0 2px 3px #000b,0 0 8px #ffffff20}
+.manager-toolbar label{border-color:#c5a45d;box-shadow:inset 0 2px 3px #ffffff38,inset 0 -5px 8px #0008,0 5px 12px #000b}
+.manager-toolbar button{background:linear-gradient(180deg,#fff3b9 0%,#ffdc72 17%,#efb52e 48%,#c27b08 100%);border-color:#fff0b4;box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px #8c5100,0 5px 12px #000b}
+.manager-panel{border-color:#b28a3e;box-shadow:inset 0 2px 2px #ffffff35,inset 0 -7px 14px #000b,0 4px 12px #000b}
+.manager-panel h2{color:#ffd15c;text-shadow:0 1px 3px #000}
+.manager-operation{border-color:#55595b;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -7px 10px #000b,0 3px 7px #000b}
+.manager-bottom-nav .nav-icon{height:30px;display:grid;place-items:center}
+.manager-bottom-nav .nav-icon svg,.manager-gold-icon svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;filter:drop-shadow(0 2px 2px #0008)}
+.manager-gold-icon svg{fill:currentColor;stroke:none}
+.manager-bottom-nav .active{border-color:#fff0b1;box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px #9a5c00,0 3px 10px #000b}
+@media(max-width:430px){.manager-kpi .kpi-icon svg{width:28px;height:28px}.manager-toolbar .toolbar-icon{width:25px;height:25px}}
+
+
+/* Preview safety overrides: constrain inline SVGs and keep the mobile dashboard responsive. */
+.manager-toolbar label > span{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;line-height:0}
+.manager-toolbar label > span svg{display:block!important;width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important;flex:none}
+.manager-toolbar label > span:last-child{width:auto;height:auto;flex:0 0 auto;font-size:15px;line-height:1}
+.manager-brandmark svg{display:block;width:100%;height:auto;max-width:76px}
+.manager-kpi svg,.manager-panel svg,.manager-bottom-nav svg{display:block;max-width:100%;max-height:100%}
+html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;background:#050607!important}
+.manager-main{width:100%;}
+.manager-hero{background-image:linear-gradient(180deg,#05060735 0%,#05060708 48%,#05060735 100%),url('../static/manager-quarry-bg.jpg')}
+
+/* Header refinements requested: original mine photo, compact bell, keep all dashboard panels unchanged. */
+.manager-top{height:78px;gap:10px}
+.manager-brandmark{width:104px;height:54px;flex:0 0 104px;overflow:hidden;border:1px solid #c89a3d;border-radius:9px;filter:drop-shadow(0 2px 5px #000)}
+.manager-brandmark img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;border-radius:8px}
+.manager-brand{flex:1;text-align:center}
+.manager-brand h1{display:none!important}
+.manager-bell{width:30px;min-width:30px;height:34px;font-size:0}
+.manager-bell>svg{width:21px!important;height:21px!important}
+.manager-bell i{width:14px;height:14px;font-size:8px;top:-3px;right:-2px}
+.manager-admin{scroll-margin-top:12px}
+
+
+
+/* Header must show the original three gold peaks, not the quarry background photo. */
+
+
+.manager-brandmark{display:flex!important;width:150px;height:auto;flex:0 0 150px;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;filter:drop-shadow(0 0 7px rgba(255,205,70,.65))!important}
+.manager-brandmark img{display:block!important;width:100%;height:auto;object-fit:contain;image-rendering:auto}
+
+/* Ensure uploaded transparent mountain asset is visible in the preview header. */
+.manager-brandmark{display:flex!important;visibility:visible!important;opacity:1!important;width:150px!important;min-width:150px!important;height:auto!important;min-height:30px!important;overflow:visible!important;background:transparent!important}
+.manager-brandmark img{display:block!important;visibility:visible!important;opacity:1!important;width:150px!important;height:auto!important;max-height:70px!important;object-fit:contain!important}
+
+.kpi-stock{background:linear-gradient(155deg,#8fe0dc 0%,#168e88 25%,#07544f 65%,#022b2b 100%);border-color:#65d5ca;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001b0c,0 0 7px #20bbba66,0 5px 10px #000b}
+
+.manager-chart-legend .legend-in{background:#d85b48}
+
+
+/* Manager dashboard: remove the quarry photo banner and compact the KPI cards. */
+.manager-hero{
+ height:auto!important;
+ min-height:78px!important;
+ background-image:none!important;
+ background-color:#090b0d!important;
+ box-shadow:none!important;
+}
+.manager-hero:before{display:none!important;}
+.manager-toolbar{min-height:78px!important;}
+.manager-kpi{
+ min-height:104px!important;
+ padding:7px 7px 6px!important;
+}
+.manager-kpi .kpi-icon{height:24px!important;margin-bottom:2px!important;}
+.manager-kpi .kpi-icon svg{width:26px!important;height:26px!important;}
+@media(min-width:600px){.manager-kpi{min-height:118px!important;}}
+@media(max-width:430px){.manager-kpi{min-height:104px!important;}}
+
+
+/* Make the month picker reliably tappable on mobile and desktop. */
+.manager-toolbar{position:relative!important;z-index:20!important;pointer-events:auto!important}
+.manager-toolbar label{position:relative!important;z-index:21!important;cursor:pointer!important;pointer-events:auto!important}
+.manager-toolbar select{
+ display:block!important;
+ position:relative!important;
+ z-index:22!important;
+ flex:1 1 auto!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:40px!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ cursor:pointer!important;
+ touch-action:manipulation!important;
+ color:#fff!important;
+ background-color:transparent!important;
+}
+.manager-toolbar select option{background:#161616!important;color:#fff!important}
+.manager-toolbar label>span{pointer-events:none!important}
+
+
+/* Restore the native month dropdown/picker; do not hide its native affordance. */
+.manager-toolbar label{position:relative;z-index:30;pointer-events:auto;}
+.manager-toolbar select{
+ display:block!important;position:static!important;z-index:auto!important;
+ flex:1 1 auto!important;width:100%!important;min-width:0!important;
+ min-height:42px!important;height:42px!important;
+ appearance:auto!important;-webkit-appearance:menulist!important;
+ opacity:1!important;visibility:visible!important;
+ color:#fff!important;background:#15191d!important;
+ color-scheme:dark;pointer-events:auto!important;touch-action:auto!important;
+ cursor:pointer!important;font:800 13px Vazirmatn,Tahoma,sans-serif!important;
+}
+.manager-toolbar select option{background:#15191d!important;color:#fff!important;}
+.manager-toolbar label>span{pointer-events:none!important;}
+
+
+/* Compact manager month control and use only the browser's native select arrow. */
+.manager-toolbar{max-width:390px!important;gap:8px!important;}
+.manager-toolbar label{flex:0 1 225px!important;min-width:0!important;gap:7px!important;padding:6px 9px!important;}
+.manager-toolbar select{flex:1 1 auto!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 3px!important;appearance:auto!important;-webkit-appearance:menulist!important;background:#15191d!important;color:#fff!important;font-size:12px!important;}
+.manager-toolbar label>span:first-child{flex:0 0 18px!important;width:18px!important;height:18px!important;}
+.manager-toolbar label>span:first-child svg{width:17px!important;height:17px!important;}
+@media(max-width:430px){.manager-toolbar{max-width:100%!important;gap:7px!important}.manager-toolbar label{flex:1 1 0!important;padding:5px 7px!important}.manager-toolbar select{font-size:11px!important}.manager-toolbar button{padding:9px 10px!important}}
