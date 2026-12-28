@@ -43,9 +43,15 @@
  th{font-weight:bold!important;background:#e9e9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  tr{break-inside:avoid}
 }
+
+.top-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.logout-form{margin:0}
+.logout-button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:6px 11px;border:1px solid #ffd0c4;border-radius:9px;background:linear-gradient(160deg,#ff9a82,#b52e28);color:#fff;font:800 11px Vazirmatn,Tahoma,sans-serif;box-shadow:inset 0 1px 2px #fff9,0 3px 7px #17345b55;cursor:pointer}
+.logout-button svg{width:19px;height:19px;stroke:currentColor;fill:none}
+@media(max-width:600px){.top{gap:7px;padding:9px}.top-actions{gap:6px}.logout-button{min-height:32px;padding:4px 7px;font-size:10px}.logout-button svg{width:16px;height:16px}.brandIcon{width:39px;height:39px;font-size:23px}.brand h1{font-size:13px}.brand small{font-size:9px}}
 </style></head>
 <body><main class="shell">
-<header class="top"><div class="brand"><div class="brandIcon">🚛</div><div><h1>سامانه یکپارچه حمل‌ونقل معدن زرین ماسه</h1><small>ثبت سرویس، وزن بار و گزارش کرایه حمل</small></div></div><div class="clock" id="today"></div></header>
+<header class="top"><div class="brand"><div class="brandIcon">🚛</div><div><h1>سامانه یکپارچه حمل‌ونقل معدن زرین ماسه</h1><small>ثبت سرویس، وزن بار و گزارش کرایه حمل</small></div></div><div class="top-actions"><div class="clock" id="today"></div><form action="/logout" method="post" class="logout-form"><button class="logout-button" type="submit" aria-label="خروج از سامانه" title="خروج از سامانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>خروج</span></button></form></div></header>
 <nav class="toolbar no-print">
 <button class="tile t-blue active" data-view="home"><span class="ico">🏠</span>داشبورد اصلی</button>
 {% if can_service %}<button class="tile t-green" data-view="service"><span class="ico">📝</span>ثبت سرویس</button>
