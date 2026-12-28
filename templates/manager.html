@@ -89,8 +89,8 @@
         <button type="submit">ذخیره تنظیمات</button><span id="manager-settings-status" class="manager-form-status" role="status"></span>
       </form>
       <h3>ایجاد کاربر</h3>
-      <form action="/users" method="post" class="manager-admin-form" id="manager-create-user-form">
-        <label>نام کاربری<input name="username" required></label><label>رمز عبور<input name="password" type="password" minlength="6" required></label>
+      <form action="/api/users/create" method="post" class="manager-admin-form" id="manager-create-user-form" novalidate>
+        <label>نام کاربری<input name="username" autocomplete="off"></label><label>رمز عبور<input name="password" type="password" minlength="6" autocomplete="new-password"></label>
         <label>نقش<select name="role"><option value="operator">اپراتور باسکول</option><option value="manager">مدیر</option></select></label><button type="submit">ایجاد کاربر</button><span id="manager-create-user-status" class="manager-form-status" role="status"></span>
       </form>
       <h3>ویرایش کاربران و تغییر رمز عبور</h3>
