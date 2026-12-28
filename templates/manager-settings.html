@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تنظیمات مدیریت معدن</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/manager-dashboard.css"><style>.manager-settings-page{max-width:980px;margin:18px auto;padding:12px}.manager-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.manager-settings-head h1{font-size:clamp(18px,4vw,25px);margin:0;color:#f2d27b}.manager-back{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:10px;background:linear-gradient(145deg,#f6d36e,#a87920);color:#241b0b;text-decoration:none;font-weight:800;box-shadow:0 3px 9px #0005}.manager-settings-page .manager-admin{display:block!important}.manager-settings-page .manager-admin summary{display:none!important}</style></head><body class="manager-view"><main class="manager-settings-page"><header class="manager-settings-head"><h1>⚙ تنظیمات و مدیریت کاربران</h1><a class="manager-back" href="/">↩ بازگشت به صفحه اصلی</a></header>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تنظیمات مدیریت معدن</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/manager-dashboard.css"><style>.manager-settings-page{max-width:980px;margin:18px auto;padding:12px}.manager-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.manager-settings-head h1{font-size:clamp(18px,4vw,25px);margin:0;color:#f2d27b}.manager-back{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:10px;background:linear-gradient(145deg,#f6d36e,#a87920);color:#241b0b;text-decoration:none;font-weight:800;box-shadow:0 3px 9px #0005}.manager-settings-page .manager-admin{display:block!important}.manager-settings-page .manager-admin summary{display:none!important}
+.manager-action-overlay{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:#080d19a8;backdrop-filter:blur(3px)}
+.manager-action-overlay[hidden]{display:none!important}
+.manager-action-box{width:min(420px,94vw);padding:22px;border:2px solid #d5b45c;border-radius:16px;background:linear-gradient(145deg,#17233d,#0c1426);color:#f7edcf;box-shadow:0 16px 48px #0009;text-align:center}
+.manager-action-box h3{margin:0 0 12px;color:#f3cf70;font-size:18px}
+.manager-action-box p{margin:0 0 20px;line-height:1.9;overflow-wrap:anywhere}
+.manager-action-box button{border:1px solid #f1d27b;border-radius:9px;padding:9px 22px;background:linear-gradient(145deg,#f6d36e,#a87920);color:#211708;font: bold 14px Tahoma;cursor:pointer}
+.manager-action-box[data-kind="error"]{border-color:#d97878}
+.manager-action-box[data-kind="error"] h3{color:#ffaaaa}
+.manager-form-status{display:inline-block;margin-inline-start:8px;line-height:1.8}
+</style></head><body class="manager-view"><main class="manager-settings-page"><header class="manager-settings-head"><h1>⚙ تنظیمات و مدیریت کاربران</h1><a class="manager-back" href="/">↩ بازگشت به صفحه اصلی</a></header>
   <section class="manager-admin" id="manager-admin">
     <summary>⚙ تنظیمات و مدیریت کاربران</summary>
     <div class="manager-admin-body">
