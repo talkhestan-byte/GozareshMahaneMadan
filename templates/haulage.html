@@ -48,10 +48,11 @@
 <header class="top"><div class="brand"><div class="brandIcon">🚛</div><div><h1>سامانه یکپارچه حمل‌ونقل معدن زرین ماسه</h1><small>ثبت سرویس، وزن بار و گزارش کرایه حمل</small></div></div><div class="clock" id="today"></div></header>
 <nav class="toolbar no-print">
 <button class="tile t-blue active" data-view="home"><span class="ico">🏠</span>داشبورد اصلی</button>
-<button class="tile t-green" data-view="service"><span class="ico">📝</span>ثبت سرویس</button>
-<button class="tile t-purple" data-view="projects"><span class="ico">📁</span>پروژه‌ها</button>
-<button class="tile t-orange" data-view="trucks"><span class="ico">🚚</span>ماشین‌ها</button>
-<button class="tile t-cyan" data-view="report"><span class="ico">📊</span>گزارش پروژه</button>
+{% if can_service %}<button class="tile t-green" data-view="service"><span class="ico">📝</span>ثبت سرویس</button>
+{% endif %}{% if can_project %}<button class="tile t-purple" data-view="projects"><span class="ico">📁</span>پروژه‌ها</button>
+{% endif %}{% if can_truck %}<button class="tile t-orange" data-view="trucks"><span class="ico">🚚</span>ماشین‌ها</button>
+{% endif %}{% if can_report %}<button class="tile t-cyan" data-view="report"><span class="ico">📊</span>گزارش پروژه</button>
+{% endif %}
 </nav>
 <section class="window active" id="homeWindow">
  <div class="wtitle">◈ داشبورد مدیریتی <small>نمای کلی اطلاعات ثبت‌شده</small></div>
@@ -71,11 +72,11 @@
  <div class="wtitle" style="margin-top:13px">▤ آخرین سرویس‌های حمل بار</div>
  <div class="tablebox"><table><thead><tr><th>پروژه</th><th>پلاک ماشین</th><th>راننده</th><th>وزن بار (تن)</th><th>کرایه (تومان)</th></tr></thead><tbody id="recentRows"></tbody></table></div>
 </section>
-<section class="window" id="serviceWindow">
+{% if can_service %}<section class="window" id="serviceWindow">
  <div class="wtitle">📝 ثبت سرویس جدید <small>هر بار حمل، یک سرویس مستقل است</small></div>
  <div class="formgrid">
   <div class="field"><label>پروژه</label><select id="serviceProject"></select></div>
-  <div class="field"><label>تاریخ سرویس</label><input id="serviceDate" placeholder="مثلاً ۱۴۰۵/۰۱/۱۵"></div>
+  <div class="field"><label>تاریخ سرویس</label><input id="serviceDate" placeholder="مثلاً ۱۴۰۵/۰۱/۱۵" required></div>
   <div class="field"><label>شماره پلاک ماشین</label><select id="serviceTruck"></select></div>
   <div class="field"><label>نام راننده</label><input id="serviceDriver" placeholder="نام راننده"></div>
   <div class="field"><label>مشخصات بار</label><input id="serviceCargo" placeholder="نوع و مشخصات بار" required></div><div class="field"><label>وزن بار (تن) ـ الزامی</label><input id="serviceWeight" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="وزن دقیق بار به تن" required></div>
@@ -83,25 +84,25 @@
  </div><div class="note">پلاک ماشین را یک‌بار در بخش ماشین‌ها ثبت کنید تا در سرویس‌های بعدی قابل انتخاب باشد.</div>
  <div class="actions"><button class="action a-green" id="saveService">✔ ثبت و ذخیره سرویس</button><button class="action a-blue" onclick="clearService()">پاک‌کردن ورودی‌ها</button></div>
 </section>
-<section class="window" id="projectsWindow">
+{% endif %}{% if can_project %}<section class="window" id="projectsWindow">
  <div class="wtitle">📁 تعریف پروژه <small>گزارش هر پروژه مستقل است</small></div>
  <div class="formgrid"><div class="field"><label>نام پروژه جدید</label><input id="projectName" placeholder="نام پروژه را بنویسید"></div></div>
  <div class="actions"><button class="action a-purple" id="addProject">＋ افزودن پروژه</button></div>
  <div class="wtitle" style="margin-top:15px">فهرست پروژه‌ها</div><div class="projects" id="projectTiles"></div>
 </section>
-<section class="window" id="trucksWindow">
+{% endif %}{% if can_truck %}<section class="window" id="trucksWindow">
  <div class="wtitle">🚚 ثبت مشخصات ماشین <small>پلاک‌ها برای استفاده مجدد ذخیره می‌شوند</small></div>
  <div class="formgrid"><div class="field"><label>شماره پلاک</label><input id="truckPlate" placeholder="شماره پلاک"></div><div class="field"><label>نام راننده پیش‌فرض</label><input id="truckDriver" placeholder="نام راننده"></div></div>
  <div class="actions"><button class="action a-orange" id="addTruck">＋ ذخیره ماشین</button></div>
  <div class="wtitle" style="margin-top:15px">ماشین‌های ثبت‌شده</div><div class="tablebox"><table><thead><tr><th>ردیف</th><th>شماره پلاک</th><th>نام راننده</th></tr></thead><tbody id="truckRows"></tbody></table></div>
 </section>
-<section class="window" id="reportWindow">
+{% endif %}{% if can_report %}<section class="window" id="reportWindow">
  <div class="wtitle">📊 گزارش و چاپ پروژه <small>خروجی خلاصه به تفکیک پلاک</small></div>
  <div class="formgrid no-print"><div class="field"><label>انتخاب پروژه</label><select id="reportProject"></select></div></div>
  <div id="reportContent"></div>
- <div class="actions no-print"><button class="action a-blue" id="printReport">🖨️ چاپ برگه A4</button><button class="action a-green" id="shareReport">📤 ارسال گزارش به شبکه‌های اجتماعی</button></div>
+ <div class="actions no-print">{% if can_print %}<button class="action a-blue" id="printReport">🖨️ چاپ برگه A4</button>{% endif %}<button class="action a-green" id="shareReport">📤 ارسال گزارش به شبکه‌های اجتماعی</button></div>
  <div class="note no-print">با دکمه ارسال، فهرست اشتراک‌گذاری گوشی باز می‌شود و می‌توانید پیام‌رسان یا شبکه اجتماعی موردنظر را انتخاب کنید.</div>
-</section>
+</section>{% endif %}
 <footer class="footer">سامانه ثبت سرویس ماشین‌های حمل بار</footer>
 </main>
 <script>
