@@ -2,7 +2,7 @@ from pathlib import Path
 import sqlite3, secrets, hashlib, hmac, os, sys, json
 from datetime import date, datetime, timedelta
 from fastapi import FastAPI, Request, Form, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import jdatetime
@@ -282,6 +282,8 @@ def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),sh
   c.commit()
  finally:
   c.close()
+ if 'application/json' in req.headers.get('accept','').lower() or req.headers.get('x-requested-with')=='XMLHttpRequest':
+  return JSONResponse({'ok':True,'message':'تنظیمات با موفقیت ذخیره شد.'})
  return RedirectResponse('/',303)
 @app.post('/api/users/create')
 def create_user_api(req:Request,username:str=Form(''),password:str=Form(''),role:str=Form('operator')):
