@@ -32,7 +32,7 @@
   <section class="manager-hero">
     <div class="manager-toolbar">
       <label><span aria-hidden="true">📅</span>
-      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
+      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"><option value="{{ this_month }}">{{ this_month[5:7]|int and ["","فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"][this_month[5:7]|int] }} {{ this_month[:4] }}</option></select></label>
       <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
     </div>
   </section>
