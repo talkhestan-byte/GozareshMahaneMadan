@@ -441,6 +441,32 @@ def summary(req:Request,month:str=''):
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(start,))[0]['balance']
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+@app.get('/api/summary-range')
+def summary_range(req:Request,start_date:str='',end_date:str=''):
+ require_access(req,'dashboard.view')
+ sg=jdate(start_date); eg=jdate(end_date)
+ if eg<sg: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
+ if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
+ daily=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+ deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+ drilling_rows=rows("SELECT * FROM drilling WHERE day>=? AND day<=? AND kind='work'",(sg,eg))
+ events_rows=rows('SELECT * FROM events WHERE day>=? AND day<=?',(sg,eg))
+ incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in daily if x['kind']=='work')
+ production=sum(x['production'] for x in daily); sales=sum(x['sales_tons'] for x in daily)
+ opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))[0]['balance']
+ months=set()
+ cur=jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).replace(day=1)
+ last=jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).replace(day=1)
+ while cur<=last:
+  months.add(cur.strftime('%Y-%m'))
+  cur=jdatetime.date(cur.year+1,1,1) if cur.month==12 else jdatetime.date(cur.year,cur.month+1,1)
+ placeholders=','.join('?' for _ in months)
+ month_values=tuple(sorted(months))
+ cad=rows('SELECT * FROM cadastral WHERE month IN ('+placeholders+')',month_values) if month_values else []
+ electricity=rows('SELECT COALESCE(SUM(kwh),0) AS total FROM monthly_electricity WHERE month IN ('+placeholders+')',month_values)[0]['total'] if month_values else 0
+ haulage=rows('SELECT COUNT(*) AS services,COUNT(DISTINCT truck_id) AS trucks,COALESCE(SUM(weight),0) AS weight,COALESCE(SUM(fare),0) AS fare FROM haulage_services WHERE day>=? AND day<=?',(sg,eg))[0]
+ return {'period':start_date+' تا '+end_date,'days':len(daily),'worked_days':sum(1 for x in daily if x['kind']=='work'),'holidays':sum(1 for x in daily if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity,3),'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drilling_rows),2),'drilling_days':len(drilling_rows),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'events':len(events_rows),'haulage_services':haulage['services'],'haulage_trucks':haulage['trucks'],'haulage_weight':round(haulage['weight'],3),'haulage_fare':round(haulage['fare'],2),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in daily] if has_permission(who(req),'daily.view') else []}
+ 
 @app.get('/api/available-months')
 def available_months(req:Request):
  require(req)
