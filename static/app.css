@@ -950,3 +950,12 @@ body.login-bg{
 .manager-action-box button{background:linear-gradient(#f4d27b,#bd8123);color:#17120a;border:1px solid #ffe6a1;border-radius:7px;padding:9px 20px;font-weight:bold;cursor:pointer}
 .manager-action-box[data-kind="error"]{border-color:#d66b55}
 .manager-action-box[data-kind="error"] h3{color:#ff9b83}
+
+.manager-feedback-overlay{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:18px;background:rgba(5,9,20,.72)}
+.manager-feedback-overlay[hidden]{display:none}
+.manager-feedback-dialog{width:min(430px,94vw);box-sizing:border-box;padding:22px 24px;text-align:center;color:#f7e9c9;background:linear-gradient(145deg,#17233e,#080e1b);border:2px solid #c89b48;border-radius:13px;box-shadow:0 16px 48px #0009}
+.manager-feedback-dialog h2{margin:0 0 12px;color:#edbd5b;font-size:19px}
+.manager-feedback-dialog p{margin:0 0 20px;line-height:1.9;overflow-wrap:anywhere}
+.manager-feedback-dialog button{padding:10px 24px;border:1px solid #ffe4a0;border-radius:7px;background:linear-gradient(#f4d27b,#bd8123);color:#17120a;font-weight:bold;cursor:pointer}
+.manager-feedback-dialog[data-kind="error"]{border-color:#d46b55}
+.manager-feedback-dialog[data-kind="error"] h2{color:#ff9d87}
