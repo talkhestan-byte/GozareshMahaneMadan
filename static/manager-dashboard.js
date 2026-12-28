@@ -22,7 +22,7 @@ async function loadRange(){
  try{
   const r=await fetch('/api/summary-range?start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to),{cache:'no-store'});
   const d=await r.json();if(!r.ok)throw new Error(d.detail||'دریافت گزارش بازه ناموفق بود');
-  const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days)+' روز ثبت‌شده'],['ورودی سیلو',fmt(d.incoming_tons),'تن'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'لیتر ثبت‌شده'],['آب مصرفی',fmt(d.water_tons),'لیتر ثبت‌شده'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن']];
+  const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days)+' روز ثبت‌شده'],['فروش',fmt(d.sales_tons),'تن'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'لیتر'],['آب مصرفی',fmt(d.water_tons),'لیتر'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن']];
   const cls=['kpi-work','kpi-incoming','kpi-production','kpi-diesel','kpi-water','kpi-drilling','kpi-stock'];
   $('#manager-kpis').innerHTML=k.map(([a,b,c],i)=>'<article class="manager-kpi '+cls[i]+'"><span class="kpi-label">'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></article>').join('')+'<article class="manager-kpi"><span class="kpi-label">حمل‌ونقل</span><strong>'+fmt(d.haulage_services)+' سرویس</strong><small>'+fmt(d.haulage_weight)+' تن · '+fmt(d.haulage_fare)+' تومان</small></article>';
   $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
