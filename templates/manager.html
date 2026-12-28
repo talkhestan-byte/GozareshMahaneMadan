@@ -31,6 +31,14 @@
 <main class="manager-main">
   <section class="manager-hero">
     <div class="manager-toolbar">
+      <label>از تاریخ <input id="manager-range-start" type="text" inputmode="numeric" placeholder="۱۴۰۵-۰۱-۰۱" aria-label="تاریخ شروع گزارش"></label>
+      <label>تا تاریخ <input id="manager-range-end" type="text" inputmode="numeric" placeholder="۱۴۰۵-۰۱-۳۰" aria-label="تاریخ پایان گزارش"></label>
+      <button id="manager-range-run" type="button">گزارش بازه</button>
+      <button id="manager-range-print" type="button">چاپ گزارش</button>
+      <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
+      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
+      <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
+    </div>
       <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
       <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
       <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
