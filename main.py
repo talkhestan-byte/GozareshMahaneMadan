@@ -310,13 +310,16 @@ def monthly_report(req:Request,month:str=''):
   day=x['day']; inc=x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
   report.append(dict(x,display_day=jshow(day),incoming=inc,electricity=0,diesel=dl.get('diesel',0),water=dl.get('water',0)))
  totals={'trucks':sum(x['truck_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'sales':sum(x['sales_tons'] for x in report),'electricity':electricity_row[0]['kwh'] if electricity_row else 0,'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
+ haulage_enabled=has_permission(u,'haulage.report.view')
+ haulage_totals=rows("SELECT COUNT(*) AS services,COUNT(DISTINCT truck_id) AS trucks,COALESCE(SUM(weight),0) AS weight,COALESCE(SUM(fare),0) AS fare FROM haulage_services WHERE day>=? AND day<?",(sg,eg))[0] if haulage_enabled else {'services':0,'trucks':0,'weight':0,'fare':0}
+ totals.update({'haulage_services':haulage_totals['services'],'haulage_trucks':haulage_totals['trucks'],'haulage_weight':haulage_totals['weight'],'haulage_fare':haulage_totals['fare']})
  drill=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(sg,eg))
  totals['drilling_meters']=sum(x['meters'] for x in drill)
  totals['drilling_days']=len(drill)
  opening_rows=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))
  totals['opening_stock']=opening_rows[0]['balance'] if opening_rows else 0
  totals['stock_difference']=totals['opening_stock']+totals['production']-totals['sales']
- return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M')})
+ return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M'),'haulage_enabled':haulage_enabled})
 
 
 @app.get('/api/day/{day}/edit')
