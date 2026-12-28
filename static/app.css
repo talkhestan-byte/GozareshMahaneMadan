@@ -936,3 +936,17 @@ body.login-bg{
 #dashboard .metric-haulage small{display:block!important;width:100%!important;max-width:100%!important;
  font-size:clamp(10px,.95vw,12px)!important;line-height:1.25!important;white-space:normal!important;
  overflow-wrap:anywhere!important;word-break:break-word!important;margin:0!important}
+
+/* Manager settings controls */
+.manager-setting-flags{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;align-items:center;border:1px solid #8a806e;padding:10px 12px;margin:4px 0;background:#e8e1d4}
+.manager-setting-flags legend{font-weight:bold;padding:0 6px}
+.manager-setting-flags label{display:flex;flex-direction:row;align-items:center;gap:7px;font-weight:bold}
+.manager-settings-status{grid-column:1/-1;margin:0;color:#174b27;font-weight:bold;min-height:1.4em}
+.manager-action-overlay{position:fixed;inset:0;z-index:100000;background:#080b16b8;display:grid;place-items:center;padding:18px}
+.manager-action-overlay[hidden]{display:none}
+.manager-action-box{width:min(420px,94vw);background:linear-gradient(145deg,#17223d,#080d19);color:#f5e6bf;border:2px solid #c99a3d;border-radius:12px;padding:22px;box-shadow:0 12px 40px #0009;text-align:center}
+.manager-action-box h3{margin:0 0 12px;color:#e8b64e;font-size:18px}
+.manager-action-box p{line-height:1.9;margin:0 0 18px;overflow-wrap:anywhere}
+.manager-action-box button{background:linear-gradient(#f4d27b,#bd8123);color:#17120a;border:1px solid #ffe6a1;border-radius:7px;padding:9px 20px;font-weight:bold;cursor:pointer}
+.manager-action-box[data-kind="error"]{border-color:#d66b55}
+.manager-action-box[data-kind="error"] h3{color:#ff9b83}
