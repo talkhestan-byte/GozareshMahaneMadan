@@ -80,7 +80,7 @@ def user_permissions(uid):
  if not r:return {k:(not k.startswith('haulage.')) for k in PERMISSION_LABELS}
  try:
   saved=json.loads(r[0]['permissions'])
-  return {k:bool(saved.get(k,True if k=='cadastral.edit' else False)) for k in PERMISSION_LABELS}
+  return {k:bool(saved.get(k,not k.startswith('haulage.'))) for k in PERMISSION_LABELS}
  except Exception:return {'cadastral.edit':True}
 def has_permission(u,key):
  return u.get('role')=='manager' or bool(user_permissions(u['id']).get(key,False))
