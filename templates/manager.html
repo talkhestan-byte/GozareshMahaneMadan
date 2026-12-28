@@ -32,15 +32,7 @@
   <section class="manager-hero">
     <div class="manager-toolbar">
       <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% set month_names = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"] %}
-      {% set current_year = this_month[:4]|int %}
-      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش">
-        {% for year in range(current_year-2, current_year+2) %}
-          {% for month in range(1,13) %}
-            {% set value = '%04d-%02d'|format(year, month) %}
-            <option value="{{ value }}" {% if value == this_month %}selected{% endif %}>{{ month_names[month-1] }} {{ year }}</option>
-          {% endfor %}
-        {% endfor %}
-      </select></label>
+      <select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select></label>
       <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
     </div>
 
