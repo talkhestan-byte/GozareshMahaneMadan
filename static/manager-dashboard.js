@@ -28,6 +28,7 @@ function renderManagerCards(d,h={}){
   ['آب مصرفی',fmt(d.water_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-water','💧'],
   ['متراژ حفاری',fmt(d.drilling_meters)+' متر','حفاری ثبت‌شده ماه','kpi-drilling','⛏️'],
   ['دپوی موجود',fmt(d.stock_difference)+' تن','تولید منهای فروش','kpi-stock','🏔️'],
+  ['تناژ تولیدی مصالح ماهانه',fmt(d.cadastral_material)+' تن','تولید مصالح ثبت‌شده در کاداستر این ماه','kpi-material','🪨'],
   ['مصرف برق ماهانه',fmt(d.electricity)+' کیلووات‌ساعت','ثبت ماهانه کنتور برق','kpi-electricity','⚡'],
   ['سرویس-تن',fmt(h.weight??d.haulage_weight)+' تن',fmt(h.services??d.haulage_services)+' سرویس · '+fmt(h.trucks??d.haulage_trucks)+' ماشین','kpi-haulage','🚛']
  ];
@@ -71,7 +72,7 @@ $('#manager-range-run');if(btn)btn.disabled=true;
  try{
   const r=await fetch('/api/summary-range?start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to),{cache:'no-store'});
   const d=await r.json();if(!r.ok)throw new Error(d.detail||'دریافت گزارش بازه ناموفق بود');
-  const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days)+' روز ثبت‌شده'],['فروش',fmt(d.sales_tons),'تن'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'لیتر'],['آب مصرفی',fmt(d.water_tons),'لیتر'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن']];
+  const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days)+' روز ثبت‌شده'],['فروش',fmt(d.sales_tons),'تن'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'لیتر'],['آب مصرفی',fmt(d.water_tons),'لیتر'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن'],['تناژ تولیدی مصالح ماهانه',fmt(d.cadastral_material),'تن']];
   const cls=['kpi-work','kpi-incoming','kpi-production','kpi-diesel','kpi-water','kpi-drilling','kpi-stock'];
   $('#manager-kpis').innerHTML=k.map(([a,b,c],i)=>'<article class="manager-kpi '+cls[i]+'"><span class="kpi-label">'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></article>').join('')+'<article class="manager-kpi"><span class="kpi-label">حمل‌ونقل</span><strong>'+fmt(d.haulage_services)+' سرویس</strong><small>'+fmt(d.haulage_weight)+' تن · '+fmt(d.haulage_fare)+' تومان</small></article>';
   $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
