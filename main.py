@@ -38,6 +38,7 @@ def init():
  CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,quantity REAL NOT NULL,unit TEXT NOT NULL DEFAULT 'تن',note TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS cadastral(id INTEGER PRIMARY KEY,month TEXT NOT NULL,kind TEXT NOT NULL,tonnage REAL NOT NULL,note TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS monthly_electricity(month TEXT PRIMARY KEY,kwh REAL NOT NULL DEFAULT 0,note TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS electricity_periods(id INTEGER PRIMARY KEY,start_day TEXT NOT NULL,end_day TEXT NOT NULL,kwh REAL NOT NULL DEFAULT 0,note TEXT DEFAULT '',CHECK(end_day>=start_day));
  CREATE TABLE IF NOT EXISTS drilling(id INTEGER PRIMARY KEY,day TEXT NOT NULL,holes TEXT NOT NULL,meters REAL NOT NULL DEFAULT 0,workers INTEGER NOT NULL DEFAULT 0,part_time REAL NOT NULL DEFAULT 0,leave_count INTEGER NOT NULL DEFAULT 0,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS haulage_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE);
@@ -241,23 +242,23 @@ def cadastral(req:Request,month:str=Form(...),material_tonnage:float|None=Form(N
  return RedirectResponse('/',303)
 
 @app.post('/electricity')
-def save_monthly_electricity(req:Request,month:str=Form(...),kwh:float=Form(...),note:str=Form('')):
- month=normalize_digits(month)
- try:
-  jy,jm=map(int,month.split('-')); jdatetime.date(jy,jm,1)
- except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
+def save_monthly_electricity(req:Request,start_date:str=Form(...),end_date:str=Form(...),kwh:float=Form(...),note:str=Form('')):
+ start_day=jdate(start_date); end_day=jdate(end_date)
+ if end_day<start_day: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
  if kwh<0: raise HTTPException(400,'مصرف برق منفی مجاز نیست')
- now=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date())
- current=now.strftime('%Y-%m')
- previous=(jdatetime.date(now.year-1,12,1) if now.month==1 else jdatetime.date(now.year,now.month-1,1)).strftime('%Y-%m')
- c=conn(); existing=c.execute('SELECT month FROM monthly_electricity WHERE month=?',(month,)).fetchone()
- if existing:
-  require_access(req,'cadastral.edit')
-  if month not in (current,previous):
-   c.close(); raise HTTPException(403,'ویرایش مصرف برق فقط برای ماه جاری و ماه قبل مجاز است')
- else: require_access(req,'cadastral.create')
- c.execute('INSERT INTO monthly_electricity(month,kwh,note) VALUES(?,?,?) ON CONFLICT(month) DO UPDATE SET kwh=excluded.kwh,note=excluded.note',(month,kwh,note))
- c.commit(); c.close(); return RedirectResponse('/',303)
+ if (date.fromisoformat(end_day)-date.fromisoformat(start_day)).days>730: raise HTTPException(400,'بازه مصرف برق حداکثر دو سال است')
+ require_access(req,'cadastral.create')
+ c=conn()
+ try:
+  existing=c.execute('SELECT id FROM electricity_periods WHERE start_day=? AND end_day=?',(start_day,end_day)).fetchone()
+  if existing:
+   require_access(req,'cadastral.edit')
+   c.execute('UPDATE electricity_periods SET kwh=?,note=? WHERE id=?',(kwh,note,existing['id']))
+  else:
+   c.execute('INSERT INTO electricity_periods(start_day,end_day,kwh,note) VALUES(?,?,?,?)',(start_day,end_day,kwh,note))
+  c.commit()
+ finally: c.close()
+ return RedirectResponse('/',303)
 @app.post('/drilling')
 def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form(...),workers:int=Form(...),part_time:float=Form(0),leave_count:int=Form(0),kind:str=Form('work'),reason:str=Form('')):
  require_access(req,'drilling.create'); c=conn();c.execute('INSERT INTO drilling(day,holes,meters,workers,part_time,leave_count,kind,reason) VALUES(?,?,?,?,?,?,?,?)',(jdate(day),holes,meters,workers,part_time,leave_count,kind,reason));c.commit();c.close();return RedirectResponse('/',303)
@@ -543,7 +544,12 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   sg=jdate(start_date); eg=jdate(end_date)
   if eg<sg: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
   if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
-  ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg)); electricity_by_day={}
+  ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+  electricity_rows=rows('SELECT kwh,start_day,end_day FROM electricity_periods WHERE start_day>=? AND end_day<=? ORDER BY start_day',(sg,eg))
+  legacy_electricity=rows("SELECT kwh FROM monthly_electricity WHERE month>=? AND month<=?",(jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).strftime('%Y-%m'),jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).strftime('%Y-%m')))
+  electricity_total=sum(x['kwh'] for x in electricity_rows)+sum(x['kwh'] for x in legacy_electricity)
+  electricity_days=(date.fromisoformat(eg)-date.fromisoformat(sg)).days+1
+  electricity_daily_average=(electricity_total/electricity_days) if electricity_total else None
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -552,7 +558,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average,3) if electricity_daily_average is not None else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
