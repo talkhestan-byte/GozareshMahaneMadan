@@ -118,10 +118,14 @@ function drawAnalysis(points,keys,degree){
  $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('<br>')+'</div>';
 }
 async function runAnalysis(){
- const mode=$('#analysis-mode')?.value||'daily',month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405',from=$('#analysis-start')?.value||'1405-01-01',to=$('#analysis-end')?.value||'1405-01-31';
+ let mode=$('#analysis-mode')?.value||'daily';const month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405';let from=$('#analysis-start')?.value||'1405-01-01',to=$('#analysis-end')?.value||'1405-01-31';
+ const a=$('#analysis-metric-a').value,b=$('#analysis-metric-b').value;
+ const electricityStart=$('#monthly-electricity-form [name="start_date"]')?.value?.trim(),electricityEnd=$('#monthly-electricity-form [name="end_date"]')?.value?.trim();
+ const electricityRange=(a==='electricity'||b==='electricity')&&electricityStart&&electricityEnd;
+ if(electricityRange){mode='range';from=electricityStart;to=electricityEnd;}
  const url='/api/analytics?mode='+mode+(mode==='daily'?'&month='+encodeURIComponent(month):mode==='monthly'?'&year='+encodeURIComponent(year):'&start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to));
  const btn=$('#analysis-run');if(btn)btn.disabled=true;
- try{const r=await fetch(url);const d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در دریافت اطلاعات');const a=$('#analysis-metric-a').value,b=$('#analysis-metric-b').value;drawAnalysis(d.points,[a,b],Number($('#analysis-degree').value));$('#analysis-note').textContent='دوره: '+d.period+' | نقاط دارای اطلاعات: '+d.points.length+' | خط پیوسته: داده ثبت‌شده | خط‌چین: روند آماری. شاخص‌ها مقیاس عمودی مستقل دارند.';}
+ try{const r=await fetch(url);const d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در دریافت اطلاعات');drawAnalysis(d.points,[a,b],Number($('#analysis-degree').value));$('#analysis-note').textContent='دوره: '+d.period+' | نقاط دارای اطلاعات: '+d.points.length+' | خط پیوسته: داده ثبت‌شده | خط‌چین: روند آماری. شاخص‌ها مقیاس عمودی مستقل دارند.'+(electricityRange?' | بازه نمودار مطابق تاریخ شروع و پایان مصرف برق است.':'');}
  catch(e){$('#analysis-summary').textContent=e.message;}
  finally{if(btn)btn.disabled=false;}
 }
