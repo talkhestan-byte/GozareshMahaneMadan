@@ -546,7 +546,16 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
   ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   electricity_rows=rows('SELECT kwh,start_day,end_day FROM electricity_periods WHERE start_day>=? AND end_day<=? ORDER BY start_day',(sg,eg))
-  legacy_electricity=rows("SELECT kwh FROM monthly_electricity WHERE month>=? AND month<=?",(jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).strftime('%Y-%m'),jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).strftime('%Y-%m')))
+  legacy_rows=rows("SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<=?",(jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).strftime('%Y-%m'),jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).strftime('%Y-%m')))
+  legacy_electricity=[]
+  for item in legacy_rows:
+   try:
+    ly,lmth=map(int,item['month'].split('-'))
+    month_start=jdatetime.date(ly,lmth,1).togregorian()
+    next_month=jdatetime.date(ly+1,1,1) if lmth==12 else jdatetime.date(ly,lmth+1,1)
+    month_end=next_month.togregorian()-timedelta(days=1)
+    if date.fromisoformat(sg)<=month_start and month_end<=date.fromisoformat(eg): legacy_electricity.append(item)
+   except Exception: pass
   electricity_total=sum(x['kwh'] for x in electricity_rows)+sum(x['kwh'] for x in legacy_electricity)
   electricity_days=(date.fromisoformat(eg)-date.fromisoformat(sg)).days+1
   electricity_daily_average=(electricity_total/electricity_days) if electricity_total else None
