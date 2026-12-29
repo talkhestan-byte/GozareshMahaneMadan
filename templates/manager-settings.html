@@ -46,8 +46,8 @@
               e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('.user-edit-status');
               btn.disabled=true;status.textContent='در حال ذخیره...';
               const data={username:f.elements.username.value.trim(),password:f.elements.password.value,active:f.elements.active.checked};
-              try{const response=await fetch('/api/users/'+f.dataset.uid+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');f.elements.password.value='';status.textContent='اطلاعات کاربر با موفقیت ذخیره شد.';showAdminDialog('ویرایش کاربر',status.textContent,'success');}
-              catch(err){status.textContent=err.message;showAdminDialog('ویرایش کاربر',err.message,'error');}
+              try{const response=await fetch('/api/users/'+f.dataset.uid+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');f.elements.password.value='';status.textContent='';window.managerActionDialog('ویرایش کاربر',status.textContent,'success');}
+              catch(err){status.textContent='';window.managerActionDialog('ویرایش کاربر',err.message,'error');}
               finally{btn.disabled=false;}
             }));
           }catch(err){host.textContent=err.message;}
@@ -67,7 +67,7 @@
             const ops=users.filter(u=>u.role==='operator');
             if(!ops.length){host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';return;}
             host.innerHTML=ops.map(u=>'<form class="haulage-permissions" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>'+String(u.username).replace(/[&<>"]/g,'')+'</b><div class="permission-grid">'+Object.entries(labels).map(([k,v])=>'<label><input type="checkbox" data-key="'+k+'" '+(u.permissions?.[k]?'checked':'')+'> '+v+'</label>').join('')+'</div><button type="submit">ذخیره مجوزها</button><span class="perm-status" role="status"></span></form>').join('');
-            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const data={};f.querySelectorAll('[data-key]').forEach(x=>data[x.dataset.key]=x.checked);const status=f.querySelector('.perm-status');try{const response=await fetch('/users/'+f.dataset.uid+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');status.textContent='مجوزهای دسترسی با موفقیت ذخیره شد.';showAdminDialog('ذخیره مجوزها',status.textContent,'success');}catch(err){status.textContent=err.message;showAdminDialog('ذخیره مجوزها',err.message,'error');}}));
+            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const data={};f.querySelectorAll('[data-key]').forEach(x=>data[x.dataset.key]=x.checked);const status=f.querySelector('.perm-status');try{const response=await fetch('/users/'+f.dataset.uid+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');status.textContent='';window.managerActionDialog('ذخیره مجوزها',status.textContent,'success');}catch(err){status.textContent='';window.managerActionDialog('ذخیره مجوزها',err.message,'error');}}));
           }catch(err){host.textContent=err.message;}
         }
         load();
@@ -95,6 +95,7 @@
    modal.querySelector('.manager-action-box').dataset.kind=kind||'success';
    modal.hidden=false;modal.querySelector('button').focus();
  }
+ window.managerActionDialog=dialog;
  async function loadSettings(){
    if(!settings)return;
    const response=await fetch('/api/settings',{cache:'no-store'});
@@ -120,7 +121,7 @@
        if(status)status.textContent=data.message||'تنظیمات با موفقیت ذخیره شد.';
        dialog('ذخیره تنظیمات',data.message||'تنظیمات با موفقیت ذخیره شد. تیک‌ها و وزن‌های مبنا ثبت شدند.','success');
      }catch(err){
-       const status=document.getElementById('manager-settings-status');if(status)status.textContent=err.message;
+       const status=document.getElementById('manager-settings-status');if(status)status.textContent='';
        dialog('خطا در ذخیره تنظیمات',err.message,'error');
      }finally{button.disabled=false;}
    },true);
@@ -143,7 +144,7 @@
        if(status)status.textContent=data.message||'کاربر با موفقیت ایجاد شد.';
        dialog('ایجاد کاربر',data.message||'کاربر با موفقیت ایجاد شد.','success');
      }catch(err){
-       const status=document.getElementById('manager-create-user-status');if(status)status.textContent=err.message;
+       const status=document.getElementById('manager-create-user-status');if(status)status.textContent='';
        dialog('ایجاد کاربر',err.message,'error');
      }finally{button.disabled=false;}
    },true);
