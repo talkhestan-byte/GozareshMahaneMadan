@@ -265,18 +265,19 @@ def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form
 def event(req:Request,day:str=Form(...),kind:str=Form(...),description:str=Form(''),sample_no:str=Form('')):
  require_access(req,'events.create'); c=conn();c.execute('INSERT INTO events(day,kind,description,sample_no) VALUES(?,?,?,?)',(jdate(day),kind,description,sample_no));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/settings')
-def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),show_reports:str=Form('off'),show_analytics:str=Form('off'),manager_theme:str=Form('dark')):
+def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),initial_stock_tons:str=Form('0'),show_reports:str=Form('off'),show_analytics:str=Form('off'),manager_theme:str=Form('dark')):
  require(req,True)
  c=conn()
  try:
   # Keep the previously saved value when a weight field is blank or omitted.
-  current={x['key']:x['value'] for x in c.execute("SELECT key,value FROM settings WHERE key IN ('truck_weight','bucket_weight')")}
+  current={x['key']:x['value'] for x in c.execute("SELECT key,value FROM settings WHERE key IN ('truck_weight','bucket_weight','initial_stock_tons')")}
   truck=float(truck_weight.strip()) if truck_weight.strip() else float(current.get('truck_weight','20'))
   bucket=float(bucket_weight.strip()) if bucket_weight.strip() else float(current.get('bucket_weight','2'))
-  if truck<0 or bucket<0:
+  initial_stock=float(initial_stock_tons.strip()) if initial_stock_tons.strip() else float(current.get('initial_stock_tons','0'))
+  if truck<0 or bucket<0 or initial_stock<0:
    raise HTTPException(400,'وزن‌ها نمی‌توانند منفی باشند')
   c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[
-   ('truck_weight',str(truck)),('bucket_weight',str(bucket)),
+   ('truck_weight',str(truck)),('bucket_weight',str(bucket)),('initial_stock_tons',str(initial_stock)),
    ('show_reports','1' if show_reports=='on' else '0'),
    ('show_analytics','1' if show_analytics=='on' else '0'),
    ('manager_theme',manager_theme if manager_theme in ('dark','light') else 'dark')])
@@ -456,6 +457,8 @@ def summary(req:Request,month:str=''):
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=? ORDER BY id DESC',(month,)); electricity=rows('SELECT * FROM monthly_electricity WHERE month=?',(month,))
  incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); sales=sum(x['sales_tons'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(start,))[0]['balance']
+ initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
+ opening+=initial_stock
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
 @app.get('/api/summary-range')
@@ -471,6 +474,8 @@ def summary_range(req:Request,start_date:str='',end_date:str=''):
  incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in daily if x['kind']=='work')
  production=sum(x['production'] for x in daily); sales=sum(x['sales_tons'] for x in daily)
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))[0]['balance']
+ initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
+ opening+=initial_stock
  months=set()
  cur=jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).replace(day=1)
  last=jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).replace(day=1)
