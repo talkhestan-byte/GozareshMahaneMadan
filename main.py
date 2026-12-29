@@ -33,7 +33,7 @@ def init():
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
  CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS user_permissions(user_id INTEGER PRIMARY KEY, permissions TEXT NOT NULL DEFAULT '{}', FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
- CREATE TABLE IF NOT EXISTS daily(id INTEGER PRIMARY KEY,day TEXT UNIQUE NOT NULL,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '',truck_count REAL DEFAULT 0,truck_weight REAL DEFAULT 0,bucket_count REAL DEFAULT 0,bucket_weight REAL DEFAULT 0,production REAL DEFAULT 0,sales_tons REAL NOT NULL DEFAULT 0,electricity REAL DEFAULT 0,insured_workers INTEGER DEFAULT 0,meal_count_per_person REAL DEFAULT 0,meal_type TEXT DEFAULT '',notes TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS daily(id INTEGER PRIMARY KEY,day TEXT UNIQUE NOT NULL,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '',truck_count REAL DEFAULT 0,truck_weight REAL DEFAULT 0,bucket_count REAL DEFAULT 0,bucket_weight REAL DEFAULT 0,production REAL DEFAULT 0,sales_tons REAL NOT NULL DEFAULT 0,electricity REAL DEFAULT 0,insured_workers INTEGER DEFAULT 0,meal_count_per_person REAL DEFAULT 0,meal_type TEXT DEFAULT '',notes TEXT DEFAULT '',work_fraction REAL NOT NULL DEFAULT 1);
  CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,day TEXT NOT NULL,name TEXT NOT NULL,tonnage REAL NOT NULL DEFAULT 0,FOREIGN KEY(day) REFERENCES daily(day) ON DELETE CASCADE);
  CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,quantity REAL NOT NULL,unit TEXT NOT NULL DEFAULT 'تن',note TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS cadastral(id INTEGER PRIMARY KEY,month TEXT NOT NULL,kind TEXT NOT NULL,tonnage REAL NOT NULL,note TEXT DEFAULT '');
@@ -54,6 +54,9 @@ def init():
  if 'meal_count_per_person' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_count_per_person REAL NOT NULL DEFAULT 0")
  if 'meal_type' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_type TEXT NOT NULL DEFAULT ''")
  if 'sales_tons' not in cols: c.execute("ALTER TABLE daily ADD COLUMN sales_tons REAL NOT NULL DEFAULT 0")
+ if 'work_fraction' not in cols:
+  c.execute("ALTER TABLE daily ADD COLUMN work_fraction REAL NOT NULL DEFAULT 1")
+  c.execute("UPDATE daily SET work_fraction=0 WHERE kind='holiday'")
  if not c.execute("SELECT 1 FROM settings WHERE key='legacy_electricity_migrated'").fetchone():
   monthly_totals={}
   for old in c.execute("SELECT day,electricity FROM daily WHERE electricity>0").fetchall():
@@ -161,8 +164,9 @@ def login(req:Request,username:str=Form(...),password:str=Form(...)):
 def logout(req:Request):
  sid=req.cookies.get('mine_session'); SESSIONS.pop(sid,None); out=RedirectResponse('/login',303); out.delete_cookie('mine_session'); return out
 @app.post('/daily')
-def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),sales_tons:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
+def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=Form('work'),work_fraction:float=Form(1),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),sales_tons:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
  new_day=jdate(day)
+ if not 0<=work_fraction<=1: raise HTTPException(400,'ضریب کارکرد باید بین صفر و یک باشد')
  current_j=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  c=conn()
  try:
@@ -178,7 +182,7 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
     raise HTTPException(409,'برای تاریخ انتخاب‌شده گزارش دیگری وجود دارد')
    if min(truck_count,bucket_count,truck_weight,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''UPDATE daily SET day=?,kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes,source_day))
+   c.execute('''UPDATE daily SET day=?,kind=?,work_fraction=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?''',(new_day,kind,work_fraction,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes,source_day))
   else:
    existing=c.execute('SELECT id FROM daily WHERE day=?',(new_day,)).fetchone()
    if existing:
@@ -190,7 +194,7 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
     raise HTTPException(403,'ثبت گزارش روزانه فقط برای ماه جاری و ماه‌های ششم تا نهم سال جاری مجاز است')
    if min(truck_count,bucket_count,truck_weight,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes))
+   c.execute('''INSERT INTO daily(day,kind,work_fraction,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,work_fraction,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes))
   c.commit()
  except:
   c.rollback()
@@ -415,15 +419,18 @@ async def save_day_edit(req:Request,day:str):
   c.execute('BEGIN IMMEDIATE')
   old=c.execute('SELECT id FROM daily WHERE day=?',(day,)).fetchone()
   if not old: raise HTTPException(404,'گزارش روز پیدا نشد')
-  fields=('kind','reason','truck_count','truck_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person','meal_type','notes')
+  fields=('kind','work_fraction','reason','truck_count','truck_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person','meal_type','notes')
   vals=[daily_data.get(k) for k in fields]
   if vals[7] is None: vals[7]=0
   if any(v is None for v in vals[2:9]): raise HTTPException(400,'فیلدهای عددی گزارش روز کامل نیستند')
   try:
    numeric=[float(daily_data.get(k,0) or 0) for k in ('truck_count','truck_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person')]
+   work_fraction_value=float(daily_data.get('work_fraction',1) or 0)
    if any(v<0 for v in numeric): raise HTTPException(400,'مقادیر منفی مجاز نیست')
+   if not 0<=work_fraction_value<=1: raise HTTPException(400,'ضریب کارکرد باید بین صفر و یک باشد')
+   vals[1]=work_fraction_value
   except (TypeError,ValueError): raise HTTPException(400,'مقادیر عددی نامعتبر است')
-  c.execute('UPDATE daily SET kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?',tuple(vals)+(day,))
+  c.execute('UPDATE daily SET kind=?,work_fraction=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?',tuple(vals)+(day,))
   specs=(('deliveries','deliveries',('kind','quantity','unit','note')),('drilling','drilling',('holes','meters','workers','part_time','leave_count','kind','reason')),('events','events',('kind','description','sample_no')))
   for table,key,columns in specs:
    items=payload.get(key,[])
@@ -559,8 +566,8 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   electricity_total=sum(x['kwh'] for x in electricity_rows)+sum(x['kwh'] for x in legacy_electricity)
   # Allocate the period's total electricity across recorded working days only.
   # Both normal workdays and work-without-load days count; holidays do not.
-  electricity_workdays=sum(1 for item in ds if item['kind']!='holiday')
-  electricity_daily_average=(electricity_total/electricity_workdays) if electricity_total and electricity_workdays else None
+  electricity_workdays=sum(float(item['work_fraction'] or 0) for item in ds)
+  electricity_daily_average=(electricity_total/electricity_workdays) if electricity_total and electricity_workdays>0 else None
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -569,7 +576,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average,3) if electricity_daily_average is not None and d and d['kind']!='holiday' else None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average*float(d['work_fraction'] or 0),3) if electricity_daily_average is not None and d and float(d['work_fraction'] or 0)>0 else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
