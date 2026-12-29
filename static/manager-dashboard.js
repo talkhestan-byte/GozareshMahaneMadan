@@ -28,7 +28,7 @@ function renderManagerCards(d,h={}){
   ['آب مصرفی',fmt(d.water_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-water','💧'],
   ['متراژ حفاری',fmt(d.drilling_meters)+' متر','حفاری ثبت‌شده ماه','kpi-drilling','⛏️'],
   ['دپوی موجود',fmt(d.stock_difference)+' تن','تولید منهای فروش','kpi-stock','🏔️'],
-  ['تناژ تولیدی مصالح ماهانه',fmt(d.cadastral_material)+' تن','تولید مصالح ثبت‌شده در کاداستر این ماه','kpi-material','🪨'],
+  ['سامانه کاداستر',fmt(d.cadastral_material)+' تن','تولید مصالح ثبت‌شده در کاداستر این ماه','kpi-material','🪨'],
   ['مصرف برق ماهانه',fmt(d.electricity)+' کیلووات‌ساعت','ثبت ماهانه کنتور برق','kpi-electricity','⚡'],
   ['سرویس-تن',fmt(h.weight??d.haulage_weight)+' تن',fmt(h.services??d.haulage_services)+' سرویس · '+fmt(h.trucks??d.haulage_trucks)+' ماشین','kpi-haulage','🚛']
  ];
@@ -43,7 +43,7 @@ async function load(){
   let haulage={};try{const hr=await fetch('/api/haulage/summary?month='+encodeURIComponent(month),{cache:'no-store'});if(hr.ok)haulage=await hr.json();}catch(_e){}
   renderManagerCards(d,haulage);
   $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
-  const ops=[['دپوی باطله',val(d.cadastral_waste,'تن')],['روزهای بدون بار',val(noLoad.length,'روز')],['روزهای تعطیل',val(holidays.length,'روز')],['آزمایش و آتشباری',val(d.events,'مورد')]];
+  const ops=[['روزهای بدون بار',val(noLoad.length,'روز')],['روزهای تعطیل',val(holidays.length,'روز')],['مصرف برق',val(d.electricity,'کیلووات‌ساعت')],['آزمایش و آتشباری',val(d.events,'مورد')]];
   $('#manager-operations').innerHTML=ops.map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');
   const alerts=[],notices=[];
   const num=v=>Number(v)||0,avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
@@ -80,26 +80,13 @@ async function loadRange(){
   const d=await r.json();if(!r.ok)throw new Error(d.detail||'دریافت گزارش بازه ناموفق بود');
   renderManagerCards(d,d);
   $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
-  $('#manager-operations').innerHTML=[['دپوی باطله',fmt(d.cadastral_waste)+' تن'],['روزهای تعطیل',fmt(d.holidays)+' روز'],['آزمایش و آتشباری',fmt(d.events)+' مورد']].map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+  $('#manager-operations').innerHTML=[['روزهای تعطیل',fmt(d.holidays)+' روز'],['مصرف برق',fmt(d.electricity)+' کیلووات‌ساعت'],['آزمایش و آتشباری',fmt(d.events)+' مورد']].map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');
   $('#manager-alerts').innerHTML='<div class="manager-alert ok">گزارش بازه '+d.period+' دریافت شد. مصرف برق و آمار کاداستر بر اساس ماه‌های درگیر در بازه محاسبه شده‌اند.</div>';
   showActionFeedback('گزارش بازه با موفقیت دریافت شد.');
  }catch(e){showActionFeedback(e.message,'error');}
  finally{if(btn)btn.disabled=false;}
 }
-$('#manager-range-run');if(btn)btn.disabled=true;
- try{
-  const r=await fetch('/api/summary-range?start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to),{cache:'no-store'});
-  const d=await r.json();if(!r.ok)throw new Error(d.detail||'دریافت گزارش بازه ناموفق بود');
-  const k=[['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days)+' روز ثبت‌شده'],['فروش',fmt(d.sales_tons),'تن'],['تولید سنگ‌شکن',fmt(d.production_tons),'تن'],['گازوئیل مصرفی',fmt(d.diesel_tons),'لیتر'],['آب مصرفی',fmt(d.water_tons),'لیتر'],['متراژ حفاری',fmt(d.drilling_meters),'متر'],['دپوی موجود',fmt(d.stock_difference),'تن'],['تناژ تولیدی مصالح ماهانه',fmt(d.cadastral_material),'تن']];
-  const cls=['kpi-work','kpi-incoming','kpi-production','kpi-diesel','kpi-water','kpi-drilling','kpi-stock'];
-  $('#manager-kpis').innerHTML=k.map(([a,b,c],i)=>'<article class="manager-kpi '+cls[i]+'"><span class="kpi-label">'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></article>').join('')+'<article class="manager-kpi"><span class="kpi-label">حمل‌ونقل</span><strong>'+fmt(d.haulage_services)+' سرویس</strong><small>'+fmt(d.haulage_weight)+' تن · '+fmt(d.haulage_fare)+' تومان</small></article>';
-  $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
-  $('#manager-operations').innerHTML=[['دپوی باطله',fmt(d.cadastral_waste)+' تن'],['تناژ تولیدی مصالح ماهانه',fmt(d.cadastral_material)+' تن'],['مصرف برق',fmt(d.electricity)+' کیلووات‌ساعت'],['روزهای تعطیل',fmt(d.holidays)+' روز'],['آزمایش و آتشباری',fmt(d.events)+' مورد'],['ماشین‌های حمل',fmt(d.haulage_trucks)]].map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');
-  $('#manager-alerts').innerHTML='<div class="manager-alert ok">گزارش بازه '+d.period+' دریافت شد. برق و کاداستر بر اساس ماه‌های درگیر در بازه جمع شده‌اند.</div>';
-  showActionFeedback('گزارش بازه با موفقیت دریافت شد.');
- }catch(e){showActionFeedback(e.message,'error');}
- finally{if(btn)btn.disabled=false;}
-}
+
 $('#manager-range-run')?.addEventListener('click',loadRange);
 $('#manager-range-print')?.addEventListener('click',()=>{if(!$('#manager-range-start')?.value||!$('#manager-range-end')?.value){showActionFeedback('ابتدا بازه زمانی را وارد و گزارش را دریافت کنید.','error');return;}window.print();});
 if($('#manager-refresh'))$('#manager-refresh').addEventListener('click',load);if($('#manager-month')){$('#manager-month').addEventListener('change',load);initMonth().then(()=>load());window.addEventListener('resize',()=>{if(window._managerPoints)draw(window._managerPoints)});}const oldDraw=draw;function redrawAfterLoad(){};
