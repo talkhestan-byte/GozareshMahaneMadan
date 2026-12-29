@@ -373,6 +373,8 @@ def monthly_report(req:Request,month:str=''):
  totals['drilling_days']=len(drill)
  opening_rows=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))
  totals['opening_stock']=opening_rows[0]['balance'] if opening_rows else 0
+ initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
+ totals['opening_stock']+=initial_stock
  totals['stock_difference']=totals['opening_stock']+totals['production']-totals['sales']
  return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M'),'haulage_enabled':haulage_enabled,'haulage_projects':haulage_projects})
 
