@@ -75,4 +75,79 @@
       </script>
     </div>
   </section>
-</main><script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script><script src="/static/manager-dashboard.js?v=manager-settings-dialog-20261229"></script></body></html>
+</main><script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script><script src="/static/manager-dashboard.js?v=manager-settings-dialog-20261229"></script>
+<script>
+/* مستقل از اسکریپت داشبورد: جلوگیری از ارسال عادی فرم‌ها و نمایش نتیجه داخل پنجره تنظیمات */
+(function(){
+ const settings=document.getElementById('manager-settings-form');
+ const create=document.getElementById('manager-create-user-form');
+ function dialog(title,message,kind){
+   let modal=document.getElementById('manager-action-dialog');
+   if(!modal){
+     modal=document.createElement('div');modal.id='manager-action-dialog';modal.className='manager-action-overlay';
+     modal.innerHTML='<section class="manager-action-box" role="dialog" aria-modal="true"><h3></h3><p></p><button type="button">متوجه شدم</button></section>';
+     document.body.appendChild(modal);
+     modal.querySelector('button').addEventListener('click',()=>{modal.hidden=true;});
+     modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true;});
+   }
+   modal.querySelector('h3').textContent=title;
+   modal.querySelector('p').textContent=message;
+   modal.querySelector('.manager-action-box').dataset.kind=kind||'success';
+   modal.hidden=false;modal.querySelector('button').focus();
+ }
+ async function loadSettings(){
+   if(!settings)return;
+   const response=await fetch('/api/settings',{cache:'no-store'});
+   if(!response.ok)throw new Error('خواندن تنظیمات از سرور ناموفق بود.');
+   const data=await response.json();
+   document.getElementById('manager-truck').value=data.truck_weight??'20';
+   document.getElementById('manager-bucket').value=data.bucket_weight??'2';
+   document.getElementById('manager-show-reports').checked=String(data.show_reports)==='1';
+   document.getElementById('manager-show-analytics').checked=String(data.show_analytics)==='1';
+ }
+ if(settings){
+   loadSettings().catch(e=>dialog('دریافت تنظیمات',e.message,'error'));
+   settings.addEventListener('submit',async e=>{
+     e.preventDefault();e.stopImmediatePropagation();
+     const button=settings.querySelector('button[type="submit"]');
+     button.disabled=true;
+     try{
+       const response=await fetch('/settings',{method:'POST',body:new FormData(settings),headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+       let data={};try{data=await response.json();}catch(_){}
+       if(!response.ok)throw new Error(data.detail||data.message||'ذخیره تنظیمات انجام نشد.');
+       await loadSettings();
+       const status=document.getElementById('manager-settings-status');
+       if(status)status.textContent=data.message||'تنظیمات با موفقیت ذخیره شد.';
+       dialog('ذخیره تنظیمات',data.message||'تنظیمات با موفقیت ذخیره شد. تیک‌ها و وزن‌های مبنا ثبت شدند.','success');
+     }catch(err){
+       const status=document.getElementById('manager-settings-status');if(status)status.textContent=err.message;
+       dialog('خطا در ذخیره تنظیمات',err.message,'error');
+     }finally{button.disabled=false;}
+   },true);
+ }
+ if(create){
+   create.addEventListener('submit',async e=>{
+     e.preventDefault();e.stopImmediatePropagation();
+     const button=create.querySelector('button[type="submit"]');
+     const username=create.elements.namedItem('username').value.trim();
+     const password=create.elements.namedItem('password').value;
+     if(!username){dialog('ایجاد کاربر','نام کاربری را وارد کنید؛ هیچ کاربری ایجاد نشد.','error');create.elements.namedItem('username').focus();return;}
+     if(password.length<6){dialog('ایجاد کاربر','رمز عبور باید حداقل ۶ نویسه باشد؛ هیچ کاربری ایجاد نشد.','error');create.elements.namedItem('password').focus();return;}
+     button.disabled=true;
+     try{
+       const response=await fetch('/api/users/create',{method:'POST',body:new FormData(create),headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+       let data={};try{data=await response.json();}catch(_){}
+       if(!response.ok)throw new Error(data.detail||data.message||'ایجاد کاربر انجام نشد.');
+       create.reset();
+       const status=document.getElementById('manager-create-user-status');
+       if(status)status.textContent=data.message||'کاربر با موفقیت ایجاد شد.';
+       dialog('ایجاد کاربر',data.message||'کاربر با موفقیت ایجاد شد.','success');
+     }catch(err){
+       const status=document.getElementById('manager-create-user-status');if(status)status.textContent=err.message;
+       dialog('ایجاد کاربر',err.message,'error');
+     }finally{button.disabled=false;}
+   },true);
+ }
+})();
+</script>
+</body></html>
