@@ -104,7 +104,8 @@
    document.getElementById('manager-truck').value=data.truck_weight??'20';
    document.getElementById('manager-bucket').value=data.bucket_weight??'2';
    document.getElementById('manager-show-reports').checked=String(data.show_reports)==='1';
-   document.getElementById('manager-show-analytics').checked=String(data.show_analytics)==='1';\n   const theme=document.getElementById('manager-theme');if(theme)theme.value=data.manager_theme==='light'?'light':'dark';
+   document.getElementById('manager-show-analytics').checked=String(data.show_analytics)==='1';
+   const theme=document.getElementById('manager-theme');if(theme){theme.value=data.manager_theme==='light'?'light':'dark';document.body.dataset.managerTheme=theme.value;}
  }
  if(settings){
    loadSettings().catch(e=>dialog('دریافت تنظیمات',e.message,'error'));
