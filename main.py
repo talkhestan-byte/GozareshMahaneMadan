@@ -557,8 +557,10 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
     if date.fromisoformat(sg)<=month_start and month_end<=date.fromisoformat(eg): legacy_electricity.append(item)
    except Exception: pass
   electricity_total=sum(x['kwh'] for x in electricity_rows)+sum(x['kwh'] for x in legacy_electricity)
-  electricity_days=(date.fromisoformat(eg)-date.fromisoformat(sg)).days+1
-  electricity_daily_average=(electricity_total/electricity_days) if electricity_total else None
+  # Allocate the period's total electricity across recorded working days only.
+  # Both normal workdays and work-without-load days count; holidays do not.
+  electricity_workdays=sum(1 for item in ds if item.get('kind')!='holiday')
+  electricity_daily_average=(electricity_total/electricity_workdays) if electricity_total and electricity_workdays else None
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -567,7 +569,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average,3) if electricity_daily_average is not None else None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average,3) if electricity_daily_average is not None and d and d.get('kind')!='holiday' else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
