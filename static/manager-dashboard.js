@@ -78,3 +78,17 @@ createUserForm?.addEventListener('submit',async e=>{
 async function clock(){try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const el=document.querySelector('.manager-hero-caption b');if(el)el.textContent=d.datetime}}catch(e){}}clock();setInterval(clock,30000);
 document.querySelector('.manager-bottom-nav a[href="#manager-admin"]')?.addEventListener('click',()=>{const panel=document.getElementById('manager-admin');if(panel)panel.open=true;});
 })();
+
+/* Persisted manager-wide theme preference. Dark remains the default for existing installations. */
+(function(){
+ async function applyManagerTheme(){
+  if(!document.body.classList.contains('manager-view'))return;
+  try{
+   const response=await fetch('/api/settings',{cache:'no-store'});
+   if(!response.ok)return;
+   const settings=await response.json();
+   document.body.dataset.managerTheme=settings.manager_theme==='light'?'light':'dark';
+  }catch(_error){document.body.dataset.managerTheme='dark';}
+ }
+ applyManagerTheme();
+})();
