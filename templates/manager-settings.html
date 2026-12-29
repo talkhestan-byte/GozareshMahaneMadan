@@ -16,7 +16,7 @@
       <h3>تنظیمات نمایش داشبورد باسکول</h3>
       <form action="/settings" method="post" class="manager-admin-form" id="manager-settings-form">
         <label><input type="checkbox" name="show_reports" id="manager-show-reports"> نمایش دکمه گزارش‌ها</label>
-        <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
+        <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>\n        <label class="manager-theme-setting">🎨 تم داشبورد مدیریت<select name="manager_theme" id="manager-theme"><option value="dark">تم تاریک</option><option value="light">تم روشن</option></select></label>
         <h3>وزن‌های مبنا</h3>
         <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
         <label>وزن پیش‌فرض پاکت (تن)<input name="bucket_weight" id="manager-bucket" type="number" step="0.001" min="0"></label>
@@ -104,7 +104,7 @@
    document.getElementById('manager-truck').value=data.truck_weight??'20';
    document.getElementById('manager-bucket').value=data.bucket_weight??'2';
    document.getElementById('manager-show-reports').checked=String(data.show_reports)==='1';
-   document.getElementById('manager-show-analytics').checked=String(data.show_analytics)==='1';
+   document.getElementById('manager-show-analytics').checked=String(data.show_analytics)==='1';\n   const theme=document.getElementById('manager-theme');if(theme)theme.value=data.manager_theme==='light'?'light':'dark';
  }
  if(settings){
    loadSettings().catch(e=>dialog('دریافت تنظیمات',e.message,'error'));
