@@ -46,7 +46,7 @@ def init():
  CREATE INDEX IF NOT EXISTS idx_haulage_services_day ON haulage_services(day);
  CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
  ''')
- for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','0'),('show_analytics','0')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
+ for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','0'),('show_analytics','0'),('manager_theme','dark')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
  if not c.execute('SELECT 1 FROM users').fetchone():
   user='admin'; password='1234'; c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); (DATA/'initial_admin_credentials.txt').write_text(f'نام کاربری مدیر: {user}\\nرمز موقت: {password}\\nپس از ورود، رمز را تغییر دهید و این فایل را حذف کنید.\\n',encoding='utf-8')
  cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
@@ -265,7 +265,7 @@ def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form
 def event(req:Request,day:str=Form(...),kind:str=Form(...),description:str=Form(''),sample_no:str=Form('')):
  require_access(req,'events.create'); c=conn();c.execute('INSERT INTO events(day,kind,description,sample_no) VALUES(?,?,?,?)',(jdate(day),kind,description,sample_no));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/settings')
-def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),show_reports:str=Form('off'),show_analytics:str=Form('off')):
+def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),show_reports:str=Form('off'),show_analytics:str=Form('off'),manager_theme:str=Form('dark')):
  require(req,True)
  c=conn()
  try:
@@ -278,7 +278,8 @@ def settings(req:Request,truck_weight:str=Form(''),bucket_weight:str=Form(''),sh
   c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[
    ('truck_weight',str(truck)),('bucket_weight',str(bucket)),
    ('show_reports','1' if show_reports=='on' else '0'),
-   ('show_analytics','1' if show_analytics=='on' else '0')])
+   ('show_analytics','1' if show_analytics=='on' else '0'),
+   ('manager_theme',manager_theme if manager_theme in ('dark','light') else 'dark')])
   c.commit()
  finally:
   c.close()
