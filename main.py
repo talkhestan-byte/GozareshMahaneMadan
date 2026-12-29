@@ -247,7 +247,6 @@ def save_monthly_electricity(req:Request,start_date:str=Form(...),end_date:str=F
  if end_day<start_day: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
  if kwh<0: raise HTTPException(400,'مصرف برق منفی مجاز نیست')
  if (date.fromisoformat(end_day)-date.fromisoformat(start_day)).days>730: raise HTTPException(400,'بازه مصرف برق حداکثر دو سال است')
- require_access(req,'cadastral.create')
  c=conn()
  try:
   existing=c.execute('SELECT id FROM electricity_periods WHERE start_day=? AND end_day=?',(start_day,end_day)).fetchone()
@@ -255,6 +254,7 @@ def save_monthly_electricity(req:Request,start_date:str=Form(...),end_date:str=F
    require_access(req,'cadastral.edit')
    c.execute('UPDATE electricity_periods SET kwh=?,note=? WHERE id=?',(kwh,note,existing['id']))
   else:
+   require_access(req,'cadastral.create')
    c.execute('INSERT INTO electricity_periods(start_day,end_day,kwh,note) VALUES(?,?,?,?)',(start_day,end_day,kwh,note))
   c.commit()
  finally: c.close()
