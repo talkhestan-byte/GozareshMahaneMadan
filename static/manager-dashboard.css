@@ -425,3 +425,59 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
  .manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"])){grid-template-columns:minmax(0,1fr) minmax(95px,118px)!important}
  .manager-admin-body .manager-user-edit>label:not(:has(input[type="checkbox"]))>input{width:100%!important}
 }
+
+
+/* Manager dashboard light theme: applied only to manager pages; colorful KPI cards remain vivid. */
+body.manager-view[data-manager-theme="light"]{
+ --gold:#a96b08!important;--gold2:#e8a92c!important;--black:#f3f6fb!important;--panel:#ffffff!important;--line:#c8d5e5!important;
+ background:#edf2f8!important;color:#26364b!important;
+}
+body.manager-view[data-manager-theme="light"] .manager-top{
+ background:linear-gradient(115deg,#ffffff,#e7eef8 68%,#dce7f4)!important;border-bottom:2px solid #d5a33e!important;box-shadow:0 3px 14px #34506b20!important;
+}
+body.manager-view[data-manager-theme="light"] .manager-brand small{color:#596b82!important}
+body.manager-view[data-manager-theme="light"] .manager-hero{background-color:#e8eff8!important;border-bottom-color:#d5a33e!important}
+body.manager-view[data-manager-theme="light"] .manager-toolbar label{
+ background:linear-gradient(145deg,#fff,#e9f0f8)!important;color:#34465d!important;border-color:#c3d0df!important;box-shadow:0 3px 10px #34506b20!important;
+}
+body.manager-view[data-manager-theme="light"] .manager-toolbar select{color:#26364b!important}
+body.manager-view[data-manager-theme="light"] .manager-toolbar select option{background:#fff;color:#26364b}
+body.manager-view[data-manager-theme="light"] .manager-toolbar button{color:#332407!important}
+body.manager-view[data-manager-theme="light"] .manager-panel{
+ background:linear-gradient(145deg,#fff,#f2f6fb)!important;border-color:#c7d4e3!important;color:#26364b!important;box-shadow:0 4px 14px #34506b16!important;
+}
+body.manager-view[data-manager-theme="light"] .manager-panel h2{color:#9a650b!important;text-shadow:none!important}
+body.manager-view[data-manager-theme="light"] .manager-balance>div{background:#eaf0f7!important;border-color:#d2dce8!important}
+body.manager-view[data-manager-theme="light"] .manager-balance small,
+body.manager-view[data-manager-theme="light"] .manager-balance strong{color:#33465e!important}
+body.manager-view[data-manager-theme="light"] .manager-chart-legend{color:#40536a!important}
+body.manager-view[data-manager-theme="light"] .manager-note{color:#63748a!important}
+body.manager-view[data-manager-theme="light"] .manager-operation{background:linear-gradient(145deg,#fff,#e8eff7)!important;border-color:#cbd7e4!important;box-shadow:0 2px 7px #34506b18!important}
+body.manager-view[data-manager-theme="light"] .manager-operation span,
+body.manager-view[data-manager-theme="light"] .manager-operation b{color:#30445c!important}
+body.manager-view[data-manager-theme="light"] .manager-day{background:#f8fbff!important;border-color:#d5dfeb!important;color:#34465d!important}
+body.manager-view[data-manager-theme="light"] .manager-day small{color:#596b82!important}
+body.manager-view[data-manager-theme="light"] .manager-alert-panel{background:linear-gradient(120deg,#fff5f1,#fff)!important}
+body.manager-view[data-manager-theme="light"] .manager-alert{background:#fff0e9!important;color:#713d2d!important}
+body.manager-view[data-manager-theme="light"] .manager-alert.ok{background:#e8f7ec!important;color:#245a35!important}
+body.manager-view[data-manager-theme="light"] .manager-admin{background:linear-gradient(145deg,#fff,#edf3fa)!important;border-color:#c7d4e3!important;color:#26364b!important;box-shadow:0 3px 12px #34506b14!important}
+body.manager-view[data-manager-theme="light"] .manager-admin-body h3,
+body.manager-view[data-manager-theme="light"] .manager-settings-head h1{color:#98620a!important}
+body.manager-view[data-manager-theme="light"] .manager-admin input,
+body.manager-view[data-manager-theme="light"] .manager-admin select{background:#fff!important;color:#26364b!important;border-color:#bdcada!important}
+body.manager-view[data-manager-theme="light"] .manager-admin-form .hint,
+body.manager-view[data-manager-theme="light"] .manager-admin .hint{color:#5d6e83!important}
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav{
+ background:linear-gradient(180deg,#fff,#e5edf7)!important;border-top-color:#c5d2e0!important;box-shadow:0 -4px 16px #34506b20!important;
+}
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav a,
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav button,
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav span{color:#40536a!important}
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav .active{color:#241a08!important}
+body.manager-view[data-manager-theme="light"] .manager-bottom-nav .active span{color:#241a08!important}
+body.manager-view[data-manager-theme="light"] .manager-settings-page .manager-back{box-shadow:0 3px 9px #34506b20!important}
+body.manager-view[data-manager-theme="light"] .manager-action-overlay{background:#26364b70!important}
+body.manager-view[data-manager-theme="light"] .manager-action-box{background:linear-gradient(145deg,#fff,#edf3fa)!important;color:#26364b!important}
+body.manager-view[data-manager-theme="light"] .manager-action-box h3{color:#98620a!important}
+.manager-theme-setting{grid-column:1/-1!important;max-width:320px}
+.manager-theme-setting select{min-height:38px;font-weight:800}
