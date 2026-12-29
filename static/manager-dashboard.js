@@ -23,13 +23,13 @@ function renderManagerCards(d,h={}){
  const cards=[
   ['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days||0)+' روز ثبت‌شده','kpi-work','📅'],
   ['فروش',fmt(d.sales_tons)+' تن','فروش ثبت‌شده ماه','kpi-sales','🚚'],
-  ['تولید سنگ‌شکن',fmt(d.production_tons)+' تن','تولید ثبت‌شده ماه','kpi-production','🏭'],
-  ['گازوئیل مصرفی',fmt(d.diesel_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-diesel','⛽'],
-  ['آب مصرفی',fmt(d.water_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-water','💧'],
+  ['تولید',fmt(d.production_tons)+' تن','تولید ثبت‌شده ماه','kpi-production','🏭'],
+  ['گازوئیل',fmt(d.diesel_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-diesel','⛽'],
+  ['آب',fmt(d.water_tons)+' لیتر','مصرف ثبت‌شده ماه','kpi-water','💧'],
   ['متراژ حفاری',fmt(d.drilling_meters)+' متر','حفاری ثبت‌شده ماه','kpi-drilling','⛏️'],
   ['دپوی موجود',fmt(d.stock_difference)+' تن','تولید منهای فروش','kpi-stock','🏔️'],
   ['سامانه کاداستر',fmt(d.cadastral_material)+' تن','تولید مصالح ثبت‌شده در کاداستر این ماه','kpi-material','🪨'],
-  ['مصرف برق ماهانه',fmt(d.electricity)+' کیلووات‌ساعت','ثبت ماهانه کنتور برق','kpi-electricity','⚡'],
+  ['برق',fmt(d.electricity)+' کیلووات‌ساعت','ثبت ماهانه کنتور برق','kpi-electricity','⚡'],
   ['سرویس-تن',fmt(h.weight??d.haulage_weight)+' تن',fmt(h.services??d.haulage_services)+' سرویس · '+fmt(h.trucks??d.haulage_trucks)+' ماشین','kpi-haulage','🚛']
  ];
  $('#manager-kpis').innerHTML=cards.map(([label,value,note,cls,ico],i)=>'<article class="manager-kpi '+cls+'"><span class="kpi-icon">'+ico+'</span><span class="kpi-label">'+label+'</span><strong>'+value+'</strong><small>'+note+'</small>'+(i===0?'<div class="kpi-progress"><i style="width:'+Math.min(100,(d.days||0)?d.worked_days/d.days*100:0)+'%"></i></div>':'')+'</article>').join('');
