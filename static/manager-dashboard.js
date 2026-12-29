@@ -45,11 +45,29 @@ async function load(){
   $('#manager-production').textContent=fmt(d.production_tons);$('#manager-sales').textContent=fmt(d.sales_tons);$('#manager-difference').textContent=fmt(d.stock_difference);
   const ops=[['دپوی باطله',val(d.cadastral_waste,'تن')],['روزهای بدون بار',val(noLoad.length,'روز')],['روزهای تعطیل',val(holidays.length,'روز')],['آزمایش و آتشباری',val(d.events,'مورد')]];
   $('#manager-operations').innerHTML=ops.map(([a,b])=>'<div class="manager-operation"><span>'+a+'</span><b>'+b+'</b></div>').join('');
-  const alerts=[];
-  noLoad.forEach(x=>alerts.push('روز '+x.display_day+': روز کاری بدون بار ثبت شده است.'+(x.reason?' علت: '+x.reason:'')));
-  if(d.stock_difference<0)alerts.push('فروش این ماه از تولید بیشتر بوده و به میزان '+fmt(Math.abs(d.stock_difference))+' تن از دپوی قبلی برداشت شده است.');
-  if(!days.length)alerts.push('برای دوره انتخابی اطلاعات روزانه ثبت نشده است.');
-  $('#manager-alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="manager-alert">⚠ '+a+'</div>').join(''):'<div class="manager-alert ok">✓ مورد هشدار مشخصی در داده‌های این دوره پیدا نشد.</div>';
+  const alerts=[],notices=[];
+  const num=v=>Number(v)||0,avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+  const sorted=[...days].sort((a,b)=>String(a.day).localeCompare(String(b.day)));
+  const workSorted=sorted.filter(x=>x.kind==='work');
+  noLoad.forEach(x=>alerts.push('توقف بارگیری: روز '+x.display_day+' روز کاری بوده اما بارگیری ثبت نشده است.'+(x.reason?' علت: '+x.reason:'')));
+  if(!days.length)alerts.push('برای دوره انتخابی هیچ اطلاعات روزانه‌ای ثبت نشده است.');
+  if(d.stock_difference<0)alerts.push('موجودی منفی: فروش از موجودی قابل محاسبه بیشتر شده و کسری '+fmt(Math.abs(d.stock_difference))+' تن است.');
+  if(workSorted.length>=8){const x=workSorted[workSorted.length-1],base=workSorted.slice(-8,-1).map(z=>num(z.production)),b=avg(base),v=num(x.production);if(b>0&&v<b*.5)alerts.push('افت شدید تولید: تولید آخرین روز کاری بیش از ۵۰٪ کمتر از میانگین ۷ روز کاری قبلی است.');else if(b>0&&v<b*.7)alerts.push('افت تولید: تولید آخرین روز کاری بیش از ۳۰٪ کمتر از میانگین ۷ روز کاری قبلی است.');}
+  if(workSorted.length>=3){const a=workSorted.slice(-3);if(a.every(x=>num(x.incoming)>0&&num(x.production)>0&&Math.abs(num(x.incoming)-num(x.production))/Math.max(num(x.incoming),num(x.production))>.15))alerts.push('عدم تناسب تولید و بارگیری: اختلاف بیش از ۱۵٪ در سه روز کاری متوالی مشاهده شده است.');}
+  const last7=workSorted.slice(-7),prev7=workSorted.slice(-14,-7);if(last7.length===7&&prev7.length===7&&avg(prev7.map(x=>num(x.sales_tons)))>0&&avg(last7.map(x=>num(x.sales_tons)))>avg(prev7.map(x=>num(x.sales_tons)))*1.25)alerts.push('افزایش خروج موجودی: میانگین خروج ۷ روز کاری اخیر بیش از ۲۵٪ بالاتر از ۷ روز کاری قبل است.');
+  const loadAvg=avg(last7.map(x=>num(x.incoming)));if(num(d.stock_difference)>0&&loadAvg>0&&num(d.stock_difference)<loadAvg*3)alerts.push('موجودی بحرانی: موجودی کمتر از بارگیری متوسط ۳ روز کاری است.');
+  if(num(d.stock_difference)<0)alerts.push('موجودی منفی و نیازمند بررسی فوری است.');
+  const drills=(d.drilling||[]).filter(x=>x.kind==='work').sort((a,b)=>String(a.day).localeCompare(String(b.day)));if(drills.length>=15){const base=avg(drills.slice(-15,-1).map(x=>num(x.meters))),v=num(drills[drills.length-1].meters);if(base>0&&v<base*.75)alerts.push('افت حفاری: متراژ آخرین روز ثبت‌شده بیش از ۲۵٪ کمتر از میانگین ۱۴ روز کاری قبلی است.');}else notices.push('برای ارزیابی روند حفاری حداقل ۱۵ روز کاری دارای گزارش لازم است.');
+  const byDay={};(d.deliveries||[]).forEach(x=>{const z=byDay[x.day]||(byDay[x.day]={diesel:0,water:0});if(x.kind==='diesel')z.diesel+=num(x.quantity);if(x.kind==='water')z.water+=num(x.quantity);});
+  const fuel=sorted.filter(x=>num(x.production)>0&&byDay[x.day]&&byDay[x.day].diesel>0),water=sorted.filter(x=>num(x.production)>0&&byDay[x.day]&&byDay[x.day].water>0);
+  const fb=fuel.slice(-31,-1).map(x=>byDay[x.day].diesel/num(x.production)),wb=water.slice(-31,-1).map(x=>byDay[x.day].water/num(x.production));
+  if(fuel.length&&fb.length>=10){const x=fuel[fuel.length-1];if(byDay[x.day].diesel/num(x.production)>avg(fb)*1.2)alerts.push('افزایش مصرف گازوئیل: مصرف به‌ازای هر تن بیش از ۲۰٪ بالاتر از میانگین روزهای معتبر قبلی است.');}
+  if(water.length&&wb.length>=10){const x=water[water.length-1];if(byDay[x.day].water/num(x.production)>avg(wb)*1.2)alerts.push('افزایش مصرف آب: مصرف به‌ازای هر تن بیش از ۲۰٪ بالاتر از میانگین روزهای معتبر قبلی است.');}
+  if(num(d.production_tons)>0&&num(d.electricity)===0)alerts.push('مصرف انرژی بدون ثبت: با وجود تولید، اطلاعات برق ماهانه ثبت نشده است.');
+  if(workSorted.length&&workSorted.every(x=>num(x.production)===0))alerts.push('توقف تولید: در روزهای کاری ثبت‌شده این ماه تولیدی ثبت نشده است.');
+  if(num(d.production_tons)>0&&num(d.diesel_tons)===0)notices.push('تولید ثبت شده اما مصرف گازوئیل ثبت نشده؛ در صورت مصرف واقعی اطلاعات سوخت را تکمیل کنید.');
+  if(num(d.production_tons)>0&&num(d.water_tons)===0)notices.push('تولید ثبت شده اما مصرف آب ثبت نشده؛ در صورت مصرف واقعی اطلاعات آب را تکمیل کنید.');
+  $('#manager-alerts').innerHTML=(alerts.length?alerts.map(a=>'<div class="manager-alert">⚠ '+a+'</div>').join(''):'<div class="manager-alert ok">✓ هشدار فعالی بر اساس داده‌های موجود شناسایی نشد.</div>')+notices.map(a=>'<div class="manager-alert">ℹ '+a+'</div>').join('');
   $('#manager-alert-count').textContent=fmt(alerts.length);window._managerPoints=days;draw(days);$('#manager-updated').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
  }catch(e){$('#manager-alerts').innerHTML='<div class="manager-alert">خطا در دریافت اطلاعات: '+e.message+'</div>';}
 }
