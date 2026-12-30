@@ -383,6 +383,11 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
   for item in delivery_rows:
    bucket=delivery_by_day.setdefault(item['day'],{'diesel':0.0,'water':0.0})
    if item['kind'] in bucket: bucket[item['kind']]+=float(item['quantity'])
+  diesel_by_month={}; water_by_month={}
+  for item in delivery_rows:
+   key=jdatetime.date.fromgregorian(date=date.fromisoformat(item['day'])).strftime('%Y-%m')
+   if item['kind']=='diesel': diesel_by_month[key]=diesel_by_month.get(key,0.0)+float(item['quantity'])
+   elif item['kind']=='water': water_by_month[key]=water_by_month.get(key,0.0)+float(item['quantity'])
   drill_by_month={}
   for item in drill_rows:
    key=jdatetime.date.fromgregorian(date=date.fromisoformat(item['day'])).strftime('%Y-%m')
@@ -400,11 +405,11 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
    incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in md if x['kind']=='work')
    production=sum(float(x['production']) for x in md)
    sales=sum(float(x['sales_tons']) for x in md)
-   diesel=sum(delivery_by_day.get(x['day'],{}).get('diesel',0.0) for x in md)
-   water=sum(delivery_by_day.get(x['day'],{}).get('water',0.0) for x in md)
+   diesel=diesel_by_month.get(key,0.0)
+   water=water_by_month.get(key,0.0)
    worked=sum(1 for x in md if x['kind']=='work')
    holidays=sum(1 for x in md if x['kind']=='holiday')
-   annual_rows.append({'month':key,'month_name':jdatetime.date(year,jm,1).strftime('%B'),'days':len(md),'worked':worked,'holidays':holidays,'incoming':incoming,'production':production,'sales':sales,'diesel':diesel,'water':water,'electricity':electricity_by_month.get(key,0.0),'drilling_meters':drill_by_month.get(key,0.0),'opening_stock':running_stock,'closing_stock':running_stock+production-sales})
+   annual_rows.append({'month':['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][jm-1],'days':len(md),'worked':worked,'holidays':holidays,'incoming':incoming,'production':production,'sales':sales,'diesel':diesel,'water':water,'electricity':electricity_by_month.get(key,0.0),'drilling_meters':drill_by_month.get(key,0.0),'opening_stock':running_stock,'closing_stock':running_stock+production-sales})
    running_stock+=production-sales
    for field,value in [('days',len(md)),('worked',worked),('holidays',holidays),('incoming',incoming),('production',production),('sales',sales),('diesel',diesel),('water',water)]:
     annual_totals[field]+=value
