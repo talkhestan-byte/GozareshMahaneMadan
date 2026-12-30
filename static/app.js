@@ -93,7 +93,7 @@ async function refreshAnalysis(){
 function initAnalysisChartControls(){
  const fields=[$('#analysis-start'),$('#analysis-end')].filter(Boolean);
  fields.forEach(input=>input.addEventListener('input',()=>{
-  const digits=input.value.replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/\\D/g,'').slice(0,8);
+  const digits=input.value.replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/\D/g,'').slice(0,8);
   input.value=digits.length>6?digits.slice(0,4)+'/'+digits.slice(4,6)+'/'+digits.slice(6):digits.length>4?digits.slice(0,4)+'/'+digits.slice(4):digits;
  }));
  fields.forEach(input=>input.addEventListener('change',refreshAnalysis));
@@ -101,7 +101,7 @@ function initAnalysisChartControls(){
 }
 async function initAnalysisChart(){
  analysisCurrentMonth=$('#month')?.value||'';
- try{const response=await fetch('/api/available-months',{cache:'no-store'});if(response.ok){const data=await response.json();if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(data.current_month||'')))analysisCurrentMonth=String(data.current_month);}}catch(_error){}
+ try{const response=await fetch('/api/available-months',{cache:'no-store'});if(response.ok){const data=await response.json();if(/^\d{4}-(0[1-9]|1[0-2])$/.test(String(data.current_month||'')))analysisCurrentMonth=String(data.current_month);}}catch(_error){}
  initAnalysisChartControls();await refreshAnalysis();
 }
 initAnalysisChart();
