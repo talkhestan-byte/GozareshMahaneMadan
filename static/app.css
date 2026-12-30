@@ -175,7 +175,7 @@ td{background:#f5f5f5}
 .sidebar{gap:7px;padding:8px;background:#c0c0c0;border:3px ridge #fff}
 .sidebar .nav{min-height:57px;text-align:center;font-size:15px;font-weight:bold;padding:9px 7px}
 .sidebar .nav.active{background:#234f9a;color:#fff;border:3px ridge #ddd}
-.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان";white-space:pre;text-align:center;line-height:1.8;font-weight:bold;font-size:16px;color:#f2c64d;background:#171717;border:3px ridge #777;padding:14px 5px;margin-top:auto}
+.sidebar:after{content:"تعاونی معدنی زرین ماسه";white-space:pre;text-align:center;line-height:1.8;font-weight:bold;font-size:16px;color:#f2c64d;background:#171717;border:3px ridge #777;padding:14px 5px;margin-top:auto}
 .content{padding:0}
 .panel{padding:10px;background:rgba(192,192,192,.96);border:3px ridge #fff;min-height:calc(100vh - 125px)}
 .panel h1{font-size:19px;padding:7px 12px;background:#000080;color:#fff;border:2px ridge #ddd}
@@ -313,7 +313,7 @@ body{min-width:1180px;background:#c0c0c0}
 #dashboard #daily-table{min-width:780px}
 #dashboard #daily-table th{font-size:19px}
 #dashboard #daily-table td{font-size:19px;font-weight:600}
-.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان\A ▲ ▲ ▲";white-space:pre;line-height:1.55;text-align:center;color:#f4c84a;background:linear-gradient(160deg,#161616,#303030);border:3px ridge #777;padding:12px 4px;margin-top:auto;font-size:17px;font-weight:900}
+.sidebar:after{content:"تعاونی معدنی زرین ماسه\A ▲ ▲ ▲";white-space:pre;line-height:1.55;text-align:center;color:#f4c84a;background:linear-gradient(160deg,#161616,#303030);border:3px ridge #777;padding:12px 4px;margin-top:auto;font-size:17px;font-weight:900}
 @media(max-width:900px){
  #dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
  #dashboard .metric{grid-template-columns:88px minmax(0,1fr);height:118px;min-height:118px}
@@ -440,7 +440,7 @@ body{min-width:1180px;background:#c0c0c0}
 
 /* Persian company plaque with a clean, correctly rendered label. */
 .sidebar:after {
-  content: "تعاونی و معدنی زرین ماسه";
+  content: "تعاونی معدنی زرین ماسه";
   display: flex;
   min-height: 132px;
   padding: 10px 5px 56px;
