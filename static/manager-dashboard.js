@@ -18,7 +18,46 @@ function showAdminDialog(title,message,kind='success'){
 }
 (()=>{const $=s=>document.querySelector(s),fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2}),val=(n,u='')=>fmt(n)+(u?' '+u:'');
 async function initMonth(){const el=$('#manager-month');if(!el)return;const names=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];let fallback=String(el.dataset.defaultMonth||'');let values=[];try{const r=await fetch('/api/available-months',{cache:'no-store'});if(!r.ok)throw new Error('months');const data=await r.json();fallback=String(data.current_month||fallback);values=Array.isArray(data.months)?data.months.map(String):[];}catch(e){}try{const r=await fetch('/api/clock',{cache:'no-store'});if(r.ok){const d=await r.json();const live=String(d.jalali_date||d.date||'').replaceAll('/','-').slice(0,7);if(/^\d{4}-(0[1-9]|1[0-2])$/.test(live))fallback=live;}}catch(e){}if(/^\d{4}-(0[1-9]|1[0-2])$/.test(fallback))values.unshift(fallback);values=[...new Set(values.filter(v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v)))].sort().reverse();if(!values.length)return;el.replaceChildren();values.forEach(value=>{const [y,m]=value.split('-').map(Number),o=document.createElement('option');o.value=value;o.textContent=names[m-1]+' '+y;el.appendChild(o);});el.value=fallback&&values.includes(fallback)?fallback:values[0];}
-function draw(points){const c=$('#manager-chart');if(!c)return;const w=Math.max(280,c.clientWidth),h=160,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);const L=38,R=8,T=12,B=22,pw=w-L-R,ph=h-T-B;const pointValue=(p,k)=>k==='sales'?(p.sales??p.sales_tons):p[k];const vals=points.flatMap(p=>[pointValue(p,'production'),pointValue(p,'sales')]).filter(v=>v!=null).map(Number),max=Math.max(1,...vals)*1.12;x.font='9px Tahoma';x.textAlign='right';x.fillStyle='#d0c8b7';for(let i=0;i<4;i++){let y=T+ph*i/3;x.strokeStyle='#ffffff25';x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(fmt(max*(1-i/3)),L-5,y+3)}[['production','#efa915'],['sales','#d85b48']].forEach(([k,color])=>{x.strokeStyle=color;x.lineWidth=2.4;x.beginPath();let started=false;points.forEach((p,i)=>{const value=pointValue(p,k);if(value==null)return;const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(value||0)/max)*ph;if(!started){x.moveTo(xx,yy);started=true}else x.lineTo(xx,yy)});x.stroke();points.forEach((p,i)=>{const value=pointValue(p,k);if(value==null)return;const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(value||0)/max)*ph;x.fillStyle=color;x.beginPath();x.arc(xx,yy,2.6,0,Math.PI*2);x.fill()})});x.textAlign='center';x.fillStyle='#d0c8b7';points.forEach((p,i)=>{if(points.length<=12||i%Math.ceil(points.length/8)===0)x.fillText((p.label||'').slice(-5),L+(points.length<2?pw/2:pw*i/(points.length-1)),h-5)});}
+const managerSeries=[
+ ['production','تولید','#efa915'],['sales','فروش','#d85b48'],['diesel','گازوئیل','#55b6e8'],['water','آب','#54c58a'],['electricity','برق','#b58bea']
+];
+function draw(points){
+ const c=$('#manager-chart');if(!c)return;
+ const selected=managerSeries.filter(([key])=>$('#manager-chart-controls [data-manager-series="'+key+'"]')?.checked);
+ const w=Math.max(280,c.clientWidth),h=160,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ const L=42,R=8,T=12,B=22,pw=w-L-R,ph=h-T-B;
+ const values=points.flatMap(p=>selected.map(([key])=>p[key])).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
+ const max=Math.max(1,...values)*1.12;
+ x.font='9px Tahoma';x.textAlign='right';x.fillStyle='#d0c8b7';
+ for(let i=0;i<4;i++){const y=T+ph*i/3;x.strokeStyle='#ffffff25';x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(fmt(max*(1-i/3)),L-5,y+3);}
+ selected.forEach(([key,label,color])=>{
+  x.strokeStyle=color;x.fillStyle=color;x.lineWidth=2.2;x.beginPath();let started=false;
+  points.forEach((p,i)=>{const v=p[key];if(v===null||v===undefined||!Number.isFinite(Number(v))){started=false;return;}const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(v)/max)*ph;if(!started){x.moveTo(xx,yy);started=true;}else x.lineTo(xx,yy);});
+  x.stroke();
+  points.forEach((p,i)=>{const v=p[key];if(v===null||v===undefined||!Number.isFinite(Number(v)))return;const xx=L+(points.length<2?pw/2:pw*i/(points.length-1)),yy=T+ph-(Number(v)/max)*ph;x.beginPath();x.arc(xx,yy,2.4,0,Math.PI*2);x.fill();});
+ });
+ x.textAlign='center';x.fillStyle='#d0c8b7';points.forEach((p,i)=>{if(points.length<=12||i%Math.ceil(points.length/8)===0)x.fillText((p.label||'').slice(-5),L+(points.length<2?pw/2:pw*i/(points.length-1)),h-5);});
+}
+async function refreshManagerChart(month){
+ const start=$('#manager-chart-start')?.value?.trim()||'',end=$('#manager-chart-end')?.value?.trim()||'';
+ let url;
+ if(start&&end)url='/api/analytics?mode=range&start_date='+encodeURIComponent(start)+'&end_date='+encodeURIComponent(end);
+ else if(start||end)throw new Error('برای نمودار، تاریخ شروع و پایان را هر دو وارد کنید.');
+ else url='/api/analytics?mode=daily&month='+encodeURIComponent(month);
+ const response=await fetch(url,{cache:'no-store'});const data=await response.json();
+ if(!response.ok)throw new Error(data.detail||'دریافت داده‌های نمودار ناموفق بود');
+ window._managerPoints=data.points||[];draw(window._managerPoints);
+}
+function initManagerChartControls(){
+ const fields=[$('#manager-chart-start'),$('#manager-chart-end')].filter(Boolean);
+ fields.forEach(input=>input.addEventListener('input',()=>{
+  const digits=input.value.replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/\D/g,'').slice(0,8);
+  input.value=digits.length>6?digits.slice(0,4)+'/'+digits.slice(4,6)+'/'+digits.slice(6):digits.length>4?digits.slice(0,4)+'/'+digits.slice(4):digits;
+ }));
+ fields.forEach(input=>input.addEventListener('change',()=>{if(fields.every(f=>!f.value.trim())||fields.every(f=>f.value.trim()))refreshManagerChart($('#manager-month').value).catch(e=>showActionFeedback(e.message,'error'));}));
+ document.querySelectorAll('#manager-chart-controls [data-manager-series]').forEach(box=>box.addEventListener('change',()=>draw(window._managerPoints||[])));
+}
 function renderManagerCards(d,h={}){
  const cards=[
   ['روزهای کاری',fmt(d.worked_days),'از '+fmt(d.days||0)+' روز ثبت‌شده','kpi-work','📅'],
@@ -83,7 +122,7 @@ async function load(){
   if(num(d.production_tons)>0&&num(d.water_tons)===0)notices.push('تولید ثبت شده اما مصرف آب ثبت نشده؛ در صورت مصرف واقعی اطلاعات آب را تکمیل کنید.');
   const savedAlerts=await syncManagerAlerts(month,[...new Set(alerts)]);
   renderManagerAlerts(savedAlerts.alerts,notices);
-  window._managerPoints=days;draw(days);const updated=$('#manager-updated');if(updated)updated.textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
+  await refreshManagerChart(month);const updated=$('#manager-updated');if(updated)updated.textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
  }catch(e){$('#manager-alerts').innerHTML='<div class="manager-alert">خطا در دریافت اطلاعات: '+e.message+'</div>';}
 }
 async function loadRange(){
@@ -104,7 +143,7 @@ async function loadRange(){
 
 $('#manager-range-run')?.addEventListener('click',loadRange);
 $('#manager-range-print')?.addEventListener('click',()=>{if(!$('#manager-range-start')?.value||!$('#manager-range-end')?.value){showActionFeedback('ابتدا بازه زمانی را وارد و گزارش را دریافت کنید.','error');return;}window.print();});
-if($('#manager-refresh'))$('#manager-refresh').addEventListener('click',load);if($('#manager-month')){$('#manager-month').addEventListener('change',load);initMonth().then(()=>load());window.addEventListener('resize',()=>{if(window._managerPoints)draw(window._managerPoints)});}const oldDraw=draw;function redrawAfterLoad(){};
+initManagerChartControls();if($('#manager-refresh'))$('#manager-refresh').addEventListener('click',load);if($('#manager-month')){$('#manager-month').addEventListener('change',load);initMonth().then(()=>load());window.addEventListener('resize',()=>{if(window._managerPoints)draw(window._managerPoints)});}const oldDraw=draw;function redrawAfterLoad(){};
 async function admin(){try{const s=await fetch('/api/settings',{cache:'no-store'});if(s.ok){const d=await s.json();$('#manager-truck').value=d.truck_weight||24;$('#manager-truck2').value=d.truck2_weight||18;$('#manager-bucket').value=d.bucket_weight||2;$('#manager-show-reports').checked=d.show_reports!=='0';$('#manager-show-analytics').checked=d.show_analytics!=='0';}}catch(e){}}
 admin();
 document.addEventListener('click',async e=>{
