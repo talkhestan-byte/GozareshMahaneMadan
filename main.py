@@ -869,6 +869,39 @@ async def save_haulage_data(req: Request):
     return get_haulage_data(req)
 
 
+@app.delete('/api/haulage/{kind}/{item_id}')
+def delete_haulage_item(req: Request, kind: str, item_id: str):
+    u = require_access(req, 'haulage.view')
+    permissions = {
+        'project': 'haulage.project.manage',
+        'truck': 'haulage.truck.manage',
+        'service': 'haulage.service.edit',
+    }
+    if kind not in permissions:
+        raise HTTPException(400, 'نوع مورد برای حذف نامعتبر است')
+    if not has_permission(u, permissions[kind]):
+        raise HTTPException(403, 'برای حذف این مورد دسترسی ندارید')
+    tables = {'project': ('haulage_projects', 'id'), 'truck': ('haulage_trucks', 'id'), 'service': ('haulage_services', 'id')}
+    table, key = tables[kind]
+    c = conn()
+    try:
+        row = c.execute(f'SELECT 1 FROM {table} WHERE {key}=?', (item_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, 'مورد موردنظر پیدا نشد')
+        if kind == 'project' and c.execute('SELECT 1 FROM haulage_services WHERE project_id=? LIMIT 1', (item_id,)).fetchone():
+            raise HTTPException(409, 'این پروژه سرویس ثبت‌شده دارد؛ ابتدا سرویس‌های مرتبط را حذف یا منتقل کنید')
+        if kind == 'truck' and c.execute('SELECT 1 FROM haulage_services WHERE truck_id=? LIMIT 1', (item_id,)).fetchone():
+            raise HTTPException(409, 'برای این ماشین سرویس ثبت شده؛ ابتدا سرویس‌های مرتبط را حذف یا ویرایش کنید')
+        c.execute(f'DELETE FROM {table} WHERE {key}=?', (item_id,))
+        c.commit()
+    except Exception:
+        c.rollback()
+        raise
+    finally:
+        c.close()
+    return {'ok': True, 'message': 'مورد با موفقیت حذف شد'}
+
+
 @app.get('/api/haulage/summary')
 def haulage_summary(req: Request, month: str = ''):
     require_access(req, 'haulage.report.view')
