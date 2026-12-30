@@ -757,10 +757,6 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
  sg=start.togregorian().isoformat(); eg=end.togregorian().isoformat()
  ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg)); electricity_rows=rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<?',(f'{year}-01',f'{year+1}-01'))
  allocated_electricity=electricity_daily_allocations(sg,(date.fromisoformat(eg)-timedelta(days=1)).isoformat())
- for day,amount in allocated_electricity.items():
-  jd=jdatetime.date.fromgregorian(date=date.fromisoformat(day))
-  key=f'{jd.year}-{jd.month:02d}'
-  if key in buckets: buckets[key]['electricity']+=amount; buckets[key]['has_electricity']=True
  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  buckets={}
  for i in range(1,13):
@@ -770,6 +766,10 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   b['has_daily']=True;b['production']+=d['production'];b['sales']+=d['sales_tons'];b['incoming']+=d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight']
  for e in electricity_rows:
   b=buckets[e['month']]; b['electricity']=e['kwh']; b['has_electricity']=True
+ for day,amount in allocated_electricity.items():
+  jd=jdatetime.date.fromgregorian(date=date.fromisoformat(day))
+  key=f'{jd.year}-{jd.month:02d}'
+  if key in buckets: buckets[key]['electricity']+=amount; buckets[key]['has_electricity']=True
  for x in ls:
   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(x['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
   if x['kind']=='diesel':b['diesel']+=x['quantity'];b['has_diesel']=True
