@@ -43,15 +43,31 @@
             if(!r.ok)throw new Error(users.detail||'دریافت کاربران ناموفق بود');
             const operators=users.filter(u=>u.role==='operator');
             if(!operators.length){host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';return;}
-            host.innerHTML=operators.map(u=>'<form class="manager-user-edit" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>حساب اپراتور</b><label>نام کاربری<input name="username" required value="'+esc(u.username)+'"></label><label>رمز عبور جدید<input name="password" type="password" minlength="6" placeholder="برای حفظ رمز فعلی خالی بگذار"></label><label><input name="active" type="checkbox" '+(u.active?'checked':'')+'> حساب فعال باشد</label><button type="submit">ذخیره تغییرات</button><span class="user-edit-status" role="status"></span></form>').join('');
-            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{
+            host.innerHTML=operators.map(u=>'<form class="manager-user-edit" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>حساب اپراتور</b><label>نام کاربری<input name="username" required value="'+esc(u.username)+'"></label><label>رمز عبور جدید<input name="password" type="password" minlength="6" placeholder="برای حفظ رمز فعلی خالی بگذار"></label><label><input name="active" type="checkbox" '+(u.active?'checked':'')+'> حساب فعال باشد</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="submit">ذخیره تغییرات</button><button type="button" class="user-delete-btn" style="background:linear-gradient(145deg,#e98b8b,#a92e2e);color:#fff;border:1px solid #ffb1b1">حذف کاربر</button></div><span class="user-edit-status" role="status"></span></form>').join('');
+            host.querySelectorAll('form').forEach(f=>{
+              f.addEventListener('submit',async e=>{
               e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('.user-edit-status');
               btn.disabled=true;status.textContent='در حال ذخیره...';
               const data={username:f.elements.username.value.trim(),password:f.elements.password.value,active:f.elements.active.checked};
               try{const response=await fetch('/api/users/'+f.dataset.uid+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');f.elements.password.value='';status.textContent='';window.managerActionDialog('ویرایش کاربر',status.textContent,'success');}
               catch(err){status.textContent='';window.managerActionDialog('ویرایش کاربر',err.message,'error');}
               finally{btn.disabled=false;}
-            }));
+              });
+              f.querySelector('.user-delete-btn')?.addEventListener('click',async()=>{
+                const username=f.elements.username.value.trim();
+                if(!window.confirm('حساب کاربری «'+username+'» حذف شود؟ این عملیات قابل بازگشت نیست. اطلاعات ثبت‌شده معدن حذف نخواهد شد.'))return;
+                const del=f.querySelector('.user-delete-btn'),save=f.querySelector('button[type="submit"]');
+                del.disabled=true;save.disabled=true;
+                try{
+                  const response=await fetch('/api/users/'+f.dataset.uid+'/delete',{method:'POST',headers:{'Accept':'application/json'}});
+                  const result=await response.json().catch(()=>({}));
+                  if(!response.ok)throw new Error(result.detail||'حذف کاربر ناموفق بود');
+                  window.managerActionDialog('حذف کاربر',result.message||'حساب کاربری حذف شد.','success');
+                  f.remove();
+                  if(!host.querySelector('form.manager-user-edit'))host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';
+                }catch(err){window.managerActionDialog('حذف کاربر',err.message,'error');del.disabled=false;save.disabled=false;}
+              });
+            });
           }catch(err){host.textContent=err.message;}
         }
         loadUsers();
