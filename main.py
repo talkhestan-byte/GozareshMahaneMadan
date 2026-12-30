@@ -379,6 +379,21 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
   drill_rows=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(first,next_year))
   electricity_rows=rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<=?',(f'{year:04d}-01',f'{year:04d}-12'))
   electricity_by_month={x['month']:float(x['kwh']) for x in electricity_rows}
+  # Allocate electricity-period readings proportionally across the Jalali months they overlap.
+  period_rows=rows('SELECT start_day,end_day,kwh FROM electricity_periods WHERE start_day<? AND end_day>=?',(next_year,first))
+  for period in period_rows:
+   p_start=date.fromisoformat(period['start_day']); p_end=date.fromisoformat(period['end_day'])
+   total_days=max(1,(p_end-p_start).days+1)
+   overlap_start=max(p_start,date.fromisoformat(first)); overlap_end=min(p_end,date.fromisoformat(next_year)-timedelta(days=1))
+   cursor=jdatetime.date.fromgregorian(date=overlap_start).replace(day=1)
+   last=jdatetime.date.fromgregorian(date=overlap_end).replace(day=1)
+   while cursor<=last:
+    month_start=cursor.togregorian()
+    next_month=(jdatetime.date(cursor.year+1,1,1) if cursor.month==12 else jdatetime.date(cursor.year,cursor.month+1,1)).togregorian()
+    days=max(0,(min(overlap_end,next_month-timedelta(days=1))-max(overlap_start,month_start)).days+1)
+    key=cursor.strftime('%Y-%m')
+    electricity_by_month[key]=electricity_by_month.get(key,0.0)+float(period['kwh'])*days/total_days
+    cursor=jdatetime.date(cursor.year+1,1,1) if cursor.month==12 else jdatetime.date(cursor.year,cursor.month+1,1)
   delivery_by_day={}
   for item in delivery_rows:
    bucket=delivery_by_day.setdefault(item['day'],{'diesel':0.0,'water':0.0})
