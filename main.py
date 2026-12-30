@@ -130,6 +130,28 @@ def jshow(s):
 
 def rows(sql,args=()):
  c=conn(); r=c.execute(sql,args).fetchall(); c.close(); return r
+
+def electricity_daily_allocations(start_day=None,end_day=None):
+ # Spread each meter-period total over the actual working-day fractions in that
+ # complete meter period, then keep the daily allocations (not calendar-day shares).
+ sql='SELECT start_day,end_day,kwh FROM electricity_periods'
+ args=()
+ if start_day and end_day:
+  sql+=' WHERE start_day<=? AND end_day>=?'; args=(end_day,start_day)
+ elif start_day:
+  sql+=' WHERE end_day>=?'; args=(start_day,)
+ elif end_day:
+  sql+=' WHERE start_day<=?'; args=(end_day,)
+ result={}
+ for period in rows(sql,args):
+  ps=period['start_day']; pe=period['end_day']
+  work=rows("SELECT day,kind,work_fraction FROM daily WHERE day>=? AND day<=? ORDER BY day",(ps,pe))
+  weights=[(item['day'],float(item['work_fraction'] or 0)) for item in work if item['kind']!='holiday' and float(item['work_fraction'] or 0)>0]
+  total=sum(weight for _,weight in weights)
+  if total<=0: continue
+  for day,weight in weights:
+   result[day]=result.get(day,0.0)+float(period['kwh'])*weight/total
+ return result
 @app.get('/',response_class=HTMLResponse)
 def home(req:Request):
  u=who(req)
@@ -378,21 +400,13 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
   drill_rows=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(first,next_year))
   electricity_rows=rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<=?',(f'{year:04d}-01',f'{year:04d}-12'))
   electricity_by_month={x['month']:float(x['kwh']) for x in electricity_rows}
-  # Allocate electricity-period readings proportionally across the Jalali months they overlap.
-  period_rows=rows('SELECT start_day,end_day,kwh FROM electricity_periods WHERE start_day<? AND end_day>=?',(next_year,first))
-  for period in period_rows:
-   p_start=date.fromisoformat(period['start_day']); p_end=date.fromisoformat(period['end_day'])
-   total_days=max(1,(p_end-p_start).days+1)
-   overlap_start=max(p_start,date.fromisoformat(first)); overlap_end=min(p_end,date.fromisoformat(next_year)-timedelta(days=1))
-   cursor=jdatetime.date.fromgregorian(date=overlap_start).replace(day=1)
-   last=jdatetime.date.fromgregorian(date=overlap_end).replace(day=1)
-   while cursor<=last:
-    month_start=cursor.togregorian()
-    next_month=(jdatetime.date(cursor.year+1,1,1) if cursor.month==12 else jdatetime.date(cursor.year,cursor.month+1,1)).togregorian()
-    days=max(0,(min(overlap_end,next_month-timedelta(days=1))-max(overlap_start,month_start)).days+1)
-    key=cursor.strftime('%Y-%m')
-    electricity_by_month[key]=electricity_by_month.get(key,0.0)+float(period['kwh'])*days/total_days
-    cursor=jdatetime.date(cursor.year+1,1,1) if cursor.month==12 else jdatetime.date(cursor.year,cursor.month+1,1)
+  # Allocate period readings by actual working-day fractions, then aggregate by Jalali month.
+  allocated_days=electricity_daily_allocations(first,(date.fromisoformat(next_year)-timedelta(days=1)).isoformat())
+  for day,amount in allocated_days.items():
+   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(day))
+   key=jd.strftime('%Y-%m')
+   if key in electricity_by_month: electricity_by_month[key]+=amount
+   elif year==jd.year: electricity_by_month[key]=amount
   delivery_by_day={}
   for item in delivery_rows:
    bucket=delivery_by_day.setdefault(item['day'],{'diesel':0.0,'water':0.0})
@@ -448,6 +462,8 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
  sg=first.togregorian().isoformat(); eg=nxt.togregorian().isoformat()
  daily_rows=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  electricity_row=rows('SELECT kwh FROM monthly_electricity WHERE month=?',(month,))
+ allocated_electricity=electricity_daily_allocations(sg,(date.fromisoformat(eg)-timedelta(days=1)).isoformat())
+ period_electricity=sum(value for day,value in allocated_electricity.items() if sg<=day<eg)
  delivery_rows=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  deliveries={}
  for x in delivery_rows:
@@ -457,7 +473,7 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
  for x in daily_rows:
   day=x['day']; inc=x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
   report.append(dict(x,display_day=jshow(day),incoming=inc,electricity=0,diesel=dl.get('diesel',0),water=dl.get('water',0)))
- totals={'trucks':sum(x['truck_count']+x['truck2_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'sales':sum(x['sales_tons'] for x in report),'electricity':electricity_row[0]['kwh'] if electricity_row else 0,'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
+ totals={'trucks':sum(x['truck_count']+x['truck2_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'sales':sum(x['sales_tons'] for x in report),'electricity':(electricity_row[0]['kwh'] if electricity_row else 0)+period_electricity,'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
  haulage_enabled=has_permission(u,'haulage.report.view')
  haulage_totals=rows("SELECT COUNT(*) AS services,COUNT(DISTINCT truck_id) AS trucks,COALESCE(SUM(weight),0) AS weight,COALESCE(SUM(fare),0) AS fare FROM haulage_services WHERE day>=? AND day<?",(sg,eg))[0] if haulage_enabled else {'services':0,'trucks':0,'weight':0,'fare':0}
  totals.update({'haulage_services':haulage_totals['services'],'haulage_trucks':haulage_totals['trucks'],'haulage_weight':haulage_totals['weight'],'haulage_fare':haulage_totals['fare']})
@@ -554,12 +570,14 @@ def summary(req:Request,month:str=''):
  month=normalize_digits(month)
  start=jdate(month+'-01'); y,m=map(int,month.split('-')); nextm=jdatetime.date(y+1,1,1) if m==12 else jdatetime.date(y,m+1,1); end=nextm.togregorian().isoformat()
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=? ORDER BY id DESC',(month,)); electricity=rows('SELECT * FROM monthly_electricity WHERE month=?',(month,))
+ allocated_electricity=electricity_daily_allocations(start,(date.fromisoformat(end)-timedelta(days=1)).isoformat())
+ period_electricity=sum(value for day,value in allocated_electricity.items() if start<=day<end)
  incoming=sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); sales=sum(x['sales_tons'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(start,))[0]['balance']
  initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
  opening+=initial_stock
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
- return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+ return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round((electricity[0]['kwh'] if electricity else 0)+period_electricity,3),'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
 @app.post('/api/manager-alerts/sync')
 async def sync_manager_alerts(req:Request):
  require(req,True)
@@ -689,7 +707,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   if eg<sg: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
   if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
   ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
-  electricity_rows=rows('SELECT kwh,start_day,end_day FROM electricity_periods WHERE start_day>=? AND end_day<=? ORDER BY start_day',(sg,eg))
+  allocated_electricity=electricity_daily_allocations(sg,eg)
   legacy_rows=rows("SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<=?",(jdatetime.date.fromgregorian(date=date.fromisoformat(sg)).strftime('%Y-%m'),jdatetime.date.fromgregorian(date=date.fromisoformat(eg)).strftime('%Y-%m')))
   legacy_electricity=[]
   for item in legacy_rows:
@@ -700,12 +718,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
     month_end=next_month.togregorian()-timedelta(days=1)
     if date.fromisoformat(sg)<=month_start and month_end<=date.fromisoformat(eg): legacy_electricity.append(item)
    except Exception: pass
-  electricity_total=sum(x['kwh'] for x in electricity_rows)+sum(x['kwh'] for x in legacy_electricity)
-  # Allocate the period's total electricity across recorded working days only.
-  # Both normal workdays and work-without-load days count; holidays do not.
-  electricity_workdays=sum(float(item['work_fraction'] or 0) for item in ds)
-  electricity_daily_average=(electricity_total/electricity_workdays) if electricity_total and electricity_workdays>0 else None
-  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+    ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
    z=lm.setdefault(x['day'],{'diesel':None,'water':None})
@@ -713,7 +726,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(electricity_daily_average*float(d['work_fraction'] or 0),3) if electricity_daily_average is not None and d and float(d['work_fraction'] or 0)>0 else None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(allocated_electricity[k],3) if k in allocated_electricity else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
@@ -726,6 +739,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
   start_g=start.togregorian().isoformat(); end_g=nxt.togregorian().isoformat()
   ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start_g,end_g)); monthly_electricity={x['month']:x['kwh'] for x in rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<?',(f'{jy}-{jm:02d}',f'{jy}-{jm+1:02d}' if jm<12 else f'{jy+1}-01'))}
+  allocated_electricity=electricity_daily_allocations(start_g,(date.fromisoformat(end_g)-timedelta(days=1)).isoformat())
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -734,7 +748,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=start.togregorian(); last=nxt.togregorian()-timedelta(days=1)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(allocated_electricity[k],3) if k in allocated_electricity else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
  try: year=int(normalize_digits(year)); start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
