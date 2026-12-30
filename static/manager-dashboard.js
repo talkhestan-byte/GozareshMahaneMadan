@@ -33,6 +33,21 @@ function renderManagerCards(d,h={}){
  ];
  $('#manager-kpis').innerHTML=cards.map(([label,value,note,cls,ico],i)=>'<article class="manager-kpi '+cls+'"><span class="kpi-icon">'+ico+'</span><span class="kpi-label">'+label+'</span><strong>'+value+'</strong><small>'+note+'</small>'+(i===0?'<div class="kpi-progress"><i style="width:'+Math.min(100,(d.days||0)?d.worked_days/d.days*100:0)+'%"></i></div>':'')+'</article>').join('');
 }
+function renderManagerAlerts(items,notices=[]){
+ const host=$('#manager-alerts');if(!host)return;
+ const cards=(items||[]).map(item=>{
+  const ack=Number(item.acknowledged)===1;
+  return '<article class="manager-alert'+(ack?' manager-alert-acknowledged':'')+'"><div class="manager-alert-message">⚠ '+esc(item.message)+'</div><div class="manager-alert-meta"><small>تاریخ ثبت: '+esc(item.created_day||'—')+'</small>'+(ack?'<span class="manager-alert-confirmed">✓ تأیید مدیر · '+esc(item.acknowledged_day||'—')+'</span>':'<button type="button" class="manager-alert-ack" data-ack-manager-alert="'+Number(item.id)+'">تأیید مدیر</button>')+'</div></article>';
+ }).join('');
+ const extra=(notices||[]).map(message=>'<div class="manager-alert manager-alert-notice">ℹ '+esc(message)+'</div>').join('');
+ host.innerHTML=(cards||(!extra?'<div class="manager-alert ok">✓ هشدار فعالی برای این ماه ثبت نشده است.</div>':''))+extra;
+ $('#manager-alert-count').textContent=fmt((items||[]).filter(x=>Number(x.acknowledged)!==1).length);
+}
+async function syncManagerAlerts(month,alerts){
+ const response=await fetch('/api/manager-alerts/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({month,alerts:alerts.map(message=>({key:message,message}))}),cache:'no-store'});
+ if(!response.ok){let message='ذخیره هشدارها ناموفق بود.';try{const data=await response.json();message=data.detail||message;}catch(_){}throw new Error(message);}
+ return await response.json();
+}
 async function load(){
  const month=$('#manager-month').value.trim();
  try{
@@ -66,8 +81,9 @@ async function load(){
   if(workSorted.length&&workSorted.every(x=>num(x.production)===0))alerts.push('توقف تولید: در روزهای کاری ثبت‌شده این ماه تولیدی ثبت نشده است.');
   if(num(d.production_tons)>0&&num(d.diesel_tons)===0)notices.push('تولید ثبت شده اما مصرف گازوئیل ثبت نشده؛ در صورت مصرف واقعی اطلاعات سوخت را تکمیل کنید.');
   if(num(d.production_tons)>0&&num(d.water_tons)===0)notices.push('تولید ثبت شده اما مصرف آب ثبت نشده؛ در صورت مصرف واقعی اطلاعات آب را تکمیل کنید.');
-  $('#manager-alerts').innerHTML=(alerts.length?alerts.map(a=>'<div class="manager-alert">⚠ '+a+'</div>').join(''):'<div class="manager-alert ok">✓ هشدار فعالی بر اساس داده‌های موجود شناسایی نشد.</div>')+notices.map(a=>'<div class="manager-alert">ℹ '+a+'</div>').join('');
-  $('#manager-alert-count').textContent=fmt(alerts.length);window._managerPoints=days;draw(days);const updated=$('#manager-updated');if(updated)updated.textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
+  const savedAlerts=await syncManagerAlerts(month,[...new Set(alerts)]);
+  renderManagerAlerts(savedAlerts.alerts,notices);
+  window._managerPoints=days;draw(days);const updated=$('#manager-updated');if(updated)updated.textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
  }catch(e){$('#manager-alerts').innerHTML='<div class="manager-alert">خطا در دریافت اطلاعات: '+e.message+'</div>';}
 }
 async function loadRange(){
@@ -91,6 +107,16 @@ $('#manager-range-print')?.addEventListener('click',()=>{if(!$('#manager-range-s
 if($('#manager-refresh'))$('#manager-refresh').addEventListener('click',load);if($('#manager-month')){$('#manager-month').addEventListener('change',load);initMonth().then(()=>load());window.addEventListener('resize',()=>{if(window._managerPoints)draw(window._managerPoints)});}const oldDraw=draw;function redrawAfterLoad(){};
 async function admin(){try{const s=await fetch('/api/settings',{cache:'no-store'});if(s.ok){const d=await s.json();$('#manager-truck').value=d.truck_weight||24;$('#manager-truck2').value=d.truck2_weight||18;$('#manager-bucket').value=d.bucket_weight||2;$('#manager-show-reports').checked=d.show_reports!=='0';$('#manager-show-analytics').checked=d.show_analytics!=='0';}}catch(e){}}
 admin();
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-ack-manager-alert]');if(!button)return;
+ const id=button.dataset.ackManagerAlert;if(!id)return;
+ button.disabled=true;button.textContent='در حال ثبت...';
+ try{
+  const response=await fetch('/api/manager-alerts/'+encodeURIComponent(id)+'/ack',{method:'POST',cache:'no-store'});
+  if(!response.ok){let message='تأیید هشدار ثبت نشد.';try{const data=await response.json();message=data.detail||message;}catch(_){}throw new Error(message);}
+  await load();
+ }catch(error){button.disabled=false;button.textContent='تأیید مدیر';showActionFeedback(error.message,'error');}
+});
 const settingsForm=$('#manager-settings-form');
 settingsForm?.addEventListener('submit',async e=>{
  e.preventDefault();
