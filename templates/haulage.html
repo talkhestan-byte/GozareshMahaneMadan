@@ -168,7 +168,27 @@ $('reportContent').innerHTML='<h2 style="margin:8px 0 12px;text-align:center;fon
 $('printReport')?.addEventListener('click',()=>{const d=reportData();if(!d){showActionFeedback('برای چاپ، ابتدا پروژه‌ای انتخاب کنید.','error');return;}showActionFeedback('پنجره چاپ گزارش باز می‌شود.');window.print();});
 let pendingShareText='';
 $('shareReport').onclick=()=>{const d=reportData();if(!d)return showActionFeedback('ابتدا یک پروژه انتخاب کنید.','error');const lines=['گزارش سرویس‌های حمل بار','پروژه: '+d.p.name,'تعداد کل سرویس‌ها: '+fa(d.ss.length),'جمع کل کرایه: '+cash(d.total),'','پلاک | تعداد سرویس | وزن کل (تن) | جمع کرایه',...d.rows.map(r=>r.plate+' | '+fa(r.count)+' | '+fa(r.weight||0)+' | '+cash(r.total))];pendingShareText=lines.join('\\n');$('shareChannels').hidden=false;};
-document.querySelectorAll('[data-share-channel]').forEach(btn=>btn.addEventListener('click',()=>{if(!pendingShareText)return;const text=encodeURIComponent(pendingShareText);const urls={telegram:'https://t.me/share/url?url=&text='+text,whatsapp:'https://wa.me/?text='+text,eitaa:'https://eitaa.com/share/url?url=&text='+text,rubika:'https://rubika.ir/share?text='+text,bale:'https://ble.ir/share?text='+text};const url=urls[btn.dataset.shareChannel];if(url)window.open(url,'_blank','noopener,noreferrer');}));
+async function copyReportForWebMessenger(){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(pendingShareText);return true;}
+ }catch(_){}
+ const area=document.createElement('textarea');area.value=pendingShareText;area.setAttribute('readonly','');area.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}area.remove();return ok;
+}
+document.querySelectorAll('[data-share-channel]').forEach(btn=>btn.addEventListener('click',async()=>{
+ if(!pendingShareText)return;
+ const channel=btn.dataset.shareChannel;
+ const text=encodeURIComponent(pendingShareText);
+ const urls={telegram:'https://t.me/share/url?url=&text='+text,whatsapp:'https://wa.me/?text='+text,bale:'https://ble.ir/share?text='+text};
+ if(channel==='rubika'||channel==='eitaa'){
+  const target=channel==='rubika'?'https://rubika.ir/':'https://eitaa.com/';
+  const tab=window.open(target,'_blank');
+  const copied=await copyReportForWebMessenger();
+  if(tab)try{tab.opener=null;}catch(_){}
+  showActionFeedback(copied?'گزارش کپی شد؛ در وب‌اپلیکیشن '+(channel==='rubika'?'روبیکا':'ایتا')+' گفت‌وگو را باز کنید و جای‌گذاری کنید.':'وب‌اپلیکیشن باز شد؛ کپی خودکار انجام نشد. متن گزارش را از بخش گزارش کپی کنید.',copied?'success':'error');
+  return;
+ }
+ const url=urls[channel];if(url)window.open(url,'_blank','noopener,noreferrer');
+}));
 
 $('cancelServiceEdit').onclick=()=>{editingServiceId=null;clearService();$('saveService').textContent='✔ ثبت و ذخیره سرویس';$('cancelServiceEdit').hidden=true;};
 document.addEventListener('click',async e=>{
