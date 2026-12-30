@@ -658,7 +658,8 @@ def available_months(req:Request):
      y,m=map(int,value.split('-'))
      if 1300<=y<=1600 and 1<=m<=12 and value<=current: found.add(value)
     except Exception: pass
-  return {'current_month':'1405-09','months':['1405-09','1405-08','1405-07','1405-06']}
+  available=sorted((value for value in found if value<=current),reverse=True)
+  return {'current_month':current,'months':available}
  finally: c.close()
 
 @app.get('/api/clock')
