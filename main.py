@@ -41,6 +41,8 @@ def init():
  CREATE TABLE IF NOT EXISTS electricity_periods(id INTEGER PRIMARY KEY,start_day TEXT NOT NULL,end_day TEXT NOT NULL,kwh REAL NOT NULL DEFAULT 0,note TEXT DEFAULT '',CHECK(end_day>=start_day));
  CREATE TABLE IF NOT EXISTS drilling(id INTEGER PRIMARY KEY,day TEXT NOT NULL,holes TEXT NOT NULL,meters REAL NOT NULL DEFAULT 0,workers INTEGER NOT NULL DEFAULT 0,part_time REAL NOT NULL DEFAULT 0,leave_count INTEGER NOT NULL DEFAULT 0,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS manager_alerts(id INTEGER PRIMARY KEY,month TEXT NOT NULL,alert_key TEXT NOT NULL,message TEXT NOT NULL,created_day TEXT NOT NULL,acknowledged INTEGER NOT NULL DEFAULT 0,acknowledged_day TEXT DEFAULT '',archived INTEGER NOT NULL DEFAULT 0,UNIQUE(month,alert_key));
+ CREATE INDEX IF NOT EXISTS idx_manager_alerts_month_archived ON manager_alerts(month,archived);
  CREATE TABLE IF NOT EXISTS haulage_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE);
  CREATE TABLE IF NOT EXISTS haulage_trucks(id TEXT PRIMARY KEY,plate TEXT NOT NULL UNIQUE,driver TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS haulage_services(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,truck_id TEXT NOT NULL,plate TEXT NOT NULL,driver TEXT DEFAULT '',day TEXT NOT NULL,cargo TEXT NOT NULL,weight REAL NOT NULL CHECK(weight>=0),fare REAL NOT NULL DEFAULT 0,FOREIGN KEY(project_id) REFERENCES haulage_projects(id),FOREIGN KEY(truck_id) REFERENCES haulage_trucks(id));
@@ -558,6 +560,53 @@ def summary(req:Request,month:str=''):
  opening+=initial_stock
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+@app.post('/api/manager-alerts/sync')
+async def sync_manager_alerts(req:Request):
+ require(req,True)
+ try: payload=await req.json()
+ except Exception: raise HTTPException(400,'درخواست هشدارها نامعتبر است')
+ month=normalize_digits(payload.get('month',''))
+ try:
+  y,m=map(int,month.split('-'))
+  if len(month)!=7 or not 1300<=y<=1600 or not 1<=m<=12: raise ValueError()
+ except Exception: raise HTTPException(400,'ماه انتخابی معتبر نیست')
+ current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+ today=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y/%m/%d')
+ c=conn()
+ try:
+  c.execute("UPDATE manager_alerts SET archived=1 WHERE month<?",(current_month,))
+  if month==current_month:
+   items=payload.get('alerts',[])
+   if not isinstance(items,list): raise HTTPException(400,'فهرست هشدارها نامعتبر است')
+   for item in items:
+    if not isinstance(item,dict): continue
+    message=str(item.get('message','')).strip()[:2000]
+    key=str(item.get('key') or message).strip()[:500]
+    if message and key:
+     c.execute('INSERT OR IGNORE INTO manager_alerts(month,alert_key,message,created_day) VALUES(?,?,?,?)',(month,key,message,today))
+  c.commit()
+  found=c.execute('SELECT id,message,created_day,acknowledged,acknowledged_day FROM manager_alerts WHERE month=? AND archived=0 ORDER BY id',(month,)).fetchall() if month==current_month else []
+  return {'month':month,'alerts':[dict(x) for x in found]}
+ except:
+  c.rollback()
+  raise
+ finally: c.close()
+
+@app.post('/api/manager-alerts/{alert_id}/ack')
+def acknowledge_manager_alert(req:Request,alert_id:int):
+ require(req,True)
+ today=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y/%m/%d')
+ c=conn()
+ try:
+  cur=c.execute("UPDATE manager_alerts SET acknowledged=1,acknowledged_day=CASE WHEN acknowledged_day='' THEN ? ELSE acknowledged_day END WHERE id=? AND archived=0",(today,alert_id))
+  if cur.rowcount==0:
+   exists=c.execute('SELECT acknowledged FROM manager_alerts WHERE id=?',(alert_id,)).fetchone()
+   if not exists: raise HTTPException(404,'هشدار پیدا نشد')
+  c.commit()
+  row=c.execute('SELECT id,message,created_day,acknowledged,acknowledged_day FROM manager_alerts WHERE id=?',(alert_id,)).fetchone()
+  return {'ok':True,'alert':dict(row)}
+ finally: c.close()
+
 @app.get('/api/summary-range')
 def summary_range(req:Request,start_date:str='',end_date:str=''):
  require_access(req,'dashboard.view')
