@@ -125,7 +125,8 @@ function showActionFeedback(message,kind='success'){
  const original=window.fetch.bind(window);
  window.fetch=async(...args)=>{const response=await original(...args);const init=args[1]||{};const method=String(init.method||'GET').toUpperCase();if(['POST','PUT','PATCH','DELETE'].includes(method)){if(response.ok){let msg='عملیات با موفقیت در سرور ذخیره شد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();if(data.message)msg=data.message;}}catch(_){}showActionFeedback(msg);}else{let msg='عملیات انجام نشد.';try{const clone=response.clone(),type=clone.headers.get('content-type')||'';if(type.includes('json')){const data=await clone.json();msg=data.detail||data.message||msg;}}catch(_){}showActionFeedback(msg,'error');}}return response;};
 })();
-const $=id=>document.getElementById(id);\nconst newId=()=>('h'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
+const $=id=>document.getElementById(id);
+const newId=()=>('h'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
 let db={projects:[],trucks:[],services:[]};
 let serverReady=false,saveQueue=Promise.resolve(),saving=false;
 async function persist(){if(!serverReady)throw new Error('ارتباط با سرور برقرار نیست');const snapshot=JSON.stringify(db);const task=saveQueue.then(async()=>{saving=true;const r=await fetch('/api/haulage/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:snapshot});let payload={};try{payload=await r.json();}catch(_){}if(!r.ok)throw new Error(payload.detail||payload.message||'ذخیره‌سازی روی سرور ناموفق بود.');db=payload;refresh();return db;}).finally(()=>{saving=false;});saveQueue=task.catch(()=>{});return task;}
