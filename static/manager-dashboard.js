@@ -44,7 +44,6 @@ async function refreshManagerChart(month){
  const start=$('#manager-chart-start')?.value?.trim()||'',end=$('#manager-chart-end')?.value?.trim()||'';
  let url;
  if(start&&end)url='/api/analytics?mode=range&start_date='+encodeURIComponent(start)+'&end_date='+encodeURIComponent(end);
- else if(start||end)throw new Error('برای نمودار، تاریخ شروع و پایان را هر دو وارد کنید.');
  else url='/api/analytics?mode=daily&month='+encodeURIComponent(month);
  const response=await fetch(url,{cache:'no-store'});const data=await response.json();
  if(!response.ok)throw new Error(data.detail||'دریافت داده‌های نمودار ناموفق بود');
@@ -56,7 +55,7 @@ function initManagerChartControls(){
   const digits=input.value.replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/\D/g,'').slice(0,8);
   input.value=digits.length>6?digits.slice(0,4)+'/'+digits.slice(4,6)+'/'+digits.slice(6):digits.length>4?digits.slice(0,4)+'/'+digits.slice(4):digits;
  }));
- fields.forEach(input=>input.addEventListener('change',()=>{if(fields.every(f=>!f.value.trim())||fields.every(f=>f.value.trim()))refreshManagerChart($('#manager-month').value).catch(e=>showActionFeedback(e.message,'error'));}));
+ fields.forEach(input=>input.addEventListener('change',()=>refreshManagerChart($('#manager-month').value).catch(e=>showActionFeedback(e.message,'error'))));
  document.querySelectorAll('#manager-chart-controls [data-manager-series]').forEach(box=>box.addEventListener('change',()=>draw(window._managerPoints||[])));
 }
 function renderManagerCards(d,h={}){
