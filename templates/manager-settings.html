@@ -19,7 +19,7 @@
         <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
         <label class="manager-theme-setting">🎨 تم داشبورد مدیریت<select name="manager_theme" id="manager-theme"><option value="dark">تم تاریک</option><option value="light">تم روشن</option></select></label>
         <h3>وزن‌های مبنا</h3>
-        <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
+        <label>وزن پیش‌فرض کامیون ۱ (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label><label>وزن پیش‌فرض کامیون ۲ (تن)<input name="truck2_weight" id="manager-truck2" type="number" step="0.001" min="0"></label>
         <label>وزن پیش‌فرض پاکت (تن)<input name="bucket_weight" id="manager-bucket" type="number" step="0.001" min="0"></label>
         <label>موجودی اولیه معدن (تن)<input name="initial_stock_tons" id="manager-initial-stock" type="number" step="0.001" min="0" placeholder="موجودی ابتدای دوره"></label>
         <button type="submit">ذخیره تنظیمات</button><span id="manager-settings-status" class="manager-form-status" role="status"></span>
@@ -119,7 +119,8 @@
    const response=await fetch('/api/settings',{cache:'no-store'});
    if(!response.ok)throw new Error('خواندن تنظیمات از سرور ناموفق بود.');
    const data=await response.json();
-   document.getElementById('manager-truck').value=data.truck_weight??'20';
+   document.getElementById('manager-truck').value=data.truck_weight??'24';
+   document.getElementById('manager-truck2').value=data.truck2_weight??'18';
    document.getElementById('manager-bucket').value=data.bucket_weight??'2';
    document.getElementById('manager-initial-stock').value=data.initial_stock_tons??'0';
    document.getElementById('manager-show-reports').checked=String(data.show_reports)==='1';
