@@ -784,6 +784,11 @@ def init_haulage():
             finally:
                 if old:
                     old.close()
+        # Existing haulage fares were stored in toman. Convert them once to rial;
+        # the marker prevents multiplying values again on later server restarts.
+        if not c.execute("SELECT 1 FROM settings WHERE key='haulage_fare_rial_migrated'").fetchone():
+            c.execute('UPDATE haulage_services SET fare=ROUND(fare*10, 0)')
+            c.execute("INSERT INTO settings(key,value) VALUES('haulage_fare_rial_migrated','1')")
         c.commit()
     finally:
         c.close()
