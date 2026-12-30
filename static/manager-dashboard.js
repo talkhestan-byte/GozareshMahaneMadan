@@ -29,7 +29,6 @@ function renderManagerCards(d,h={}){
   ['متراژ حفاری',fmt(d.drilling_meters)+' متر','حفاری ثبت‌شده ماه','kpi-drilling','⛏️'],
   ['دپوی موجود',fmt(d.stock_difference)+' تن','تولید منهای فروش','kpi-stock','🏔️'],
   ['سامانه کاداستر',fmt(d.cadastral_material)+' تن','تولید مصالح ثبت‌شده در کاداستر این ماه','kpi-material','🪨'],
-  ['برق',fmt(d.electricity)+' کیلووات‌ساعت','ثبت ماهانه کنتور برق','kpi-electricity','⚡'],
   ['سرویس-تن',fmt(h.weight??d.haulage_weight)+' تن',fmt(h.services??d.haulage_services)+' سرویس · '+fmt(h.trucks??d.haulage_trucks)+' ماشین','kpi-haulage','🚛']
  ];
  $('#manager-kpis').innerHTML=cards.map(([label,value,note,cls,ico],i)=>'<article class="manager-kpi '+cls+'"><span class="kpi-icon">'+ico+'</span><span class="kpi-label">'+label+'</span><strong>'+value+'</strong><small>'+note+'</small>'+(i===0?'<div class="kpi-progress"><i style="width:'+Math.min(100,(d.days||0)?d.worked_days/d.days*100:0)+'%"></i></div>':'')+'</article>').join('');
