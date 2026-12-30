@@ -24,6 +24,7 @@ const managerSeries=[
 function draw(points){
  const c=$('#manager-chart');if(!c)return;
  const selected=managerSeries.filter(([key])=>$('#manager-chart-controls [data-manager-series="'+key+'"]')?.checked);
+ const legend=$('#manager-chart-legend');if(legend)legend.innerHTML=selected.map(([key,label,color])=>'<span><i style="background:'+color+'"></i> '+label+'</span>').join('');
  const w=Math.max(280,c.clientWidth),h=160,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;
  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
  const L=42,R=8,T=12,B=22,pw=w-L-R,ph=h-T-B;
