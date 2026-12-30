@@ -566,7 +566,7 @@ def summary_range(req:Request,start_date:str='',end_date:str=''):
  deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
  drilling_rows=rows("SELECT * FROM drilling WHERE day>=? AND day<=? AND kind='work'",(sg,eg))
  events_rows=rows('SELECT * FROM events WHERE day>=? AND day<=?',(sg,eg))
- incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in daily if x['kind']=='work')
+ incoming=sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'] for x in daily if x['kind']=='work')
  production=sum(x['production'] for x in daily); sales=sum(x['sales_tons'] for x in daily)
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(sg,))[0]['balance']
  initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
