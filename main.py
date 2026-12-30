@@ -719,7 +719,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
     month_end=next_month.togregorian()-timedelta(days=1)
     if date.fromisoformat(sg)<=month_start and month_end<=date.fromisoformat(eg): legacy_electricity.append(item)
    except Exception: pass
-    ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
    z=lm.setdefault(x['day'],{'diesel':None,'water':None})
