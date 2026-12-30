@@ -59,82 +59,54 @@ dailyCreateModal?.addEventListener('click',e=>{if(e.target===dailyCreateModal)cl
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dailyCreateModal&&!dailyCreateModal.hidden)closeDailyCreateModal();});
 function clearDailyEdit(){if(!dailyForm)return;dailyForm.reset();dailyForm.elements.original_day.value='';dailyForm.elements.day.value=document.querySelector('#month')?.value+'-01'||'';$('#daily-save').textContent='ذخیره گزارش روز';dailyCancel.hidden=true;}$('#daily-table tbody')?.addEventListener('click',e=>{const b=e.target.closest('[data-edit-day]');if(!b)return;const iso=b.dataset.editDay;const month=$('#month')?.value||'';const display=iso.split('-');const row=(window.__dailyRows||[]).find(x=>x.day===iso);const dateText=row?.display_day||'';if(!row)return;const currentMonth=window.__currentJalaliMonth||month;const rowMonth=dateText.slice(0,7).replaceAll('/','-');const monthIndex=v=>{const p=String(v||'').slice(0,7).split('-').map(Number);return p[0]*12+p[1];};const age=monthIndex(currentMonth)-monthIndex(rowMonth);const allowedHistorical=['1405-06','1405-07','1405-08','1405-09'].includes(rowMonth);if(!allowedHistorical){alert('ویرایش گزارش روزانه فقط برای شهریور تا آذر ۱۴۰۵ مجاز است.');return;}dailyForm.elements.original_day.value=dateText.replaceAll('/','-');dailyForm.elements.day.value=dateText.replaceAll('/','-');['kind','work_fraction','reason','truck_count','truck_weight','truck2_count','truck2_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person','meal_type','notes'].forEach(k=>{if(dailyForm.elements[k])dailyForm.elements[k].value=row[k]??'';});$('#daily-save').textContent='ذخیره تغییرات گزارش';dailyCancel.hidden=false;document.querySelector('[data-tab="daily"]')?.click();dailyForm.scrollIntoView({behavior:'smooth',block:'start'});});dailyCancel?.addEventListener('click',clearDailyEdit);$('#refresh')?.addEventListener('click',load);$('#month')?.addEventListener('change',load);async function settings(){const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if($('#set-truck'))$('#set-truck').value=d.truck_weight??'24';if($('#set-truck2'))$('#set-truck2').value=d.truck2_weight??'18';if($('#set-bucket'))$('#set-bucket').value=d.bucket_weight??'2';if($('#truck_weight'))$('#truck_weight').value=d.truck_weight??'24';if($('#truck2_weight'))$('#truck2_weight').value=d.truck2_weight??'18';if($('#bucket_weight'))$('#bucket_weight').value=d.bucket_weight??'2';if($('#set-show-reports'))$('#set-show-reports').checked=d.show_reports==='1';if($('#set-show-analytics'))$('#set-show-analytics').checked=d.show_analytics==='1';}initReportMonth().then(()=>{initDailyDatePickers();load();}).catch(()=>{initDailyDatePickers();load();});settings();
 
-const metricNames={production:'تولید (تن)',sales:'فروش (تن)',incoming:'ورودی سیلو (تن)',diesel:'گازوئیل (لیتر)',water:'آب (لیتر)',electricity:'مصرف برق (کیلووات‌ساعت)'};
-const metricColors={production:'#1769aa',sales:'#c34c36',incoming:'#16845b',diesel:'#d47718',water:'#168caa',electricity:'#8a4ab5'};
-function polyFit(points,degree){
- const n=degree+1,A=Array.from({length:n},()=>Array(n+1).fill(0));
- for(let r=0;r<n;r++){for(let c=0;c<n;c++)A[r][c]=points.reduce((s,p)=>s+Math.pow(p.x,r+c),0);A[r][n]=points.reduce((s,p)=>s+p.y*Math.pow(p.x,r),0);}
- for(let i=0;i<n;i++){let pivot=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[pivot][i]))pivot=j;[A[i],A[pivot]]=[A[pivot],A[i]];if(Math.abs(A[i][i])<1e-10)return null;let div=A[i][i];for(let k=i;k<=n;k++)A[i][k]/=div;for(let j=0;j<n;j++)if(j!==i){let f=A[j][i];for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k];}}
- return A.map(row=>row[n]);
-}
-function fitValue(co,x){return co.reduce((s,v,i)=>s+v*Math.pow(x,i),0)}
-function drawAnalysis(points,keys,degree){
+const analysisSeries=[['production','تولید','#1769aa'],['sales','فروش','#c34c36'],['diesel','گازوئیل','#d47718'],['water','آب','#168caa'],['electricity','برق','#8a4ab5']];
+let analysisCurrentMonth='';
+function drawAnalysis(points){
  const canvas=$('#analysis-chart');if(!canvas)return;
+ const selected=analysisSeries.filter(([key])=>$('#analysis-chart-controls [data-analysis-series="'+key+'"]')?.checked);
+ const legend=$('#analysis-summary');if(legend)legend.innerHTML=selected.map(([key,label,color])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
  const rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width),h=360,dpr=window.devicePixelRatio||1;
- canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const L=48,R=18,T=24,B=48,pw=w-L-R,ph=h-T-B;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d5d5d5';ctx.lineWidth=1;
- for(let i=0;i<=4;i++){let y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();}
- ctx.fillStyle='#333';ctx.font='12px Tahoma';ctx.textAlign='center';
- points.forEach((p,i)=>{if(points.length<=15||i%Math.ceil(points.length/12)===0){let x=L+(points.length<2?pw/2:pw*i/(points.length-1));ctx.fillText(p.label,x,h-18);}});
- const summaries=[];
- keys.forEach(key=>{
-  if(key==='none')return;
-  const raw=points.map((p,i)=>({x:i,y:p[key]})).filter(p=>p.y!==null&&p.y!==undefined&&Number.isFinite(Number(p.y))).map(p=>({...p,y:Number(p.y)}));
-  if(!raw.length){summaries.push(metricNames[key]+': داده‌ای ثبت نشده');return;}
-  const fit=raw.length>degree?polyFit(raw,degree):null;
-  const predicted=fit?raw.map(p=>fitValue(fit,p.x)):[];
-  const allValues=raw.map(p=>p.y).concat(predicted);
-  const min=Math.min(0,...allValues),max=Math.max(...allValues),span=max-min||1;
-  const yy=v=>T+ph-(v-min)/span*ph,xx=i=>L+(points.length<2?pw/2:pw*i/(points.length-1));
-  ctx.strokeStyle=metricColors[key];ctx.lineWidth=2.5;
-  let previous=-2;
-  raw.forEach(p=>{if(p.x!==previous+1)ctx.beginPath();if(p.x===previous+1)ctx.lineTo(xx(p.x),yy(p.y));else ctx.moveTo(xx(p.x),yy(p.y));ctx.stroke();previous=p.x;});
-  raw.forEach(p=>{ctx.beginPath();ctx.arc(xx(p.x),yy(p.y),3.5,0,Math.PI*2);ctx.fillStyle=metricColors[key];ctx.fill();});
-  let detail=metricNames[key]+' | کمینه '+fmt(Math.min(...raw.map(p=>p.y)))+'، بیشینه '+fmt(Math.max(...raw.map(p=>p.y)));
-  if(fit){
-   ctx.save();ctx.setLineDash([7,5]);ctx.lineWidth=1.8;ctx.strokeStyle=metricColors[key];ctx.beginPath();
-   for(let i=0;i<points.length;i++){let x=xx(i),v=fitValue(fit,i);if(i)ctx.lineTo(x,yy(v));else ctx.moveTo(x,yy(v));}ctx.stroke();ctx.restore();
-   const mean=raw.reduce((s,p)=>s+p.y,0)/raw.length;
-   const ssTot=raw.reduce((s,p)=>s+Math.pow(p.y-mean,2),0);
-   const ssRes=raw.reduce((s,p)=>s+Math.pow(p.y-fitValue(fit,p.x),2),0);
-   const r2=ssTot<1e-12?(ssRes<1e-12?1:0):Math.max(0,1-ssRes/ssTot);
-   const equation=fit.map((v,i)=>(i===0?fmt(v):(v<0?' − ':' + ')+fmt(Math.abs(v))+(i===1?'x':'x²'))).join('');
-   detail+=' | معادله: y = '+equation+' | R² = '+r2.toFixed(4)+' | تعداد نقاط: '+raw.length;
-  }else detail+=' | برای روند درجه '+degree+' حداقل '+(degree+1)+' نقطه لازم است (موجود: '+raw.length+')';
-  summaries.push(detail);
+ const values=points.flatMap(p=>selected.map(([key])=>p[key])).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
+ const max=Math.max(1,...values)*1.12;
+ ctx.fillStyle='#333';ctx.font='12px Tahoma';ctx.textAlign='right';
+ for(let i=0;i<=4;i++){const y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(fmt(max*(1-i/4)),L-7,y+4);}
+ ctx.textAlign='center';points.forEach((p,i)=>{if(points.length<=15||i%Math.ceil(points.length/12)===0){const x=L+(points.length<2?pw/2:pw*i/(points.length-1));ctx.fillText(p.label||'',x,h-18);}});
+ selected.forEach(([key,label,color])=>{
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.beginPath();let started=false;
+  points.forEach((p,i)=>{const v=p[key];if(v===null||v===undefined||!Number.isFinite(Number(v))){started=false;return;}const x=L+(points.length<2?pw/2:pw*i/(points.length-1)),y=T+ph-(Number(v)/max)*ph;if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});
+  ctx.stroke();
+  points.forEach((p,i)=>{const v=p[key];if(v===null||v===undefined||!Number.isFinite(Number(v)))return;const x=L+(points.length<2?pw/2:pw*i/(points.length-1)),y=T+ph-(Number(v)/max)*ph;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();});
  });
- const first=keys[0],second=keys[1];
- if(second&&second!=='none'){
-  const paired=points.map(p=>[p[first],p[second]]).filter(v=>v[0]!==null&&v[0]!==undefined&&v[1]!==null&&v[1]!==undefined&&Number.isFinite(Number(v[0]))&&Number.isFinite(Number(v[1]))).map(v=>[Number(v[0]),Number(v[1])]);
-  if(paired.length>=2){const mx=paired.reduce((s,v)=>s+v[0],0)/paired.length,my=paired.reduce((s,v)=>s+v[1],0)/paired.length;const cov=paired.reduce((s,v)=>s+(v[0]-mx)*(v[1]-my),0),vx=paired.reduce((s,v)=>s+Math.pow(v[0]-mx,2),0),vy=paired.reduce((s,v)=>s+Math.pow(v[1]-my,2),0);const corr=vx&&vy?cov/Math.sqrt(vx*vy):null;summaries.push('همبستگی '+metricNames[first]+' و '+metricNames[second]+': '+(corr===null?'قابل محاسبه نیست':corr.toFixed(3))+' | تعداد زوج داده: '+paired.length);}
- }
- const fuelPairs=points.filter(p=>p.production!=null&&p.diesel!=null);
- const waterPairs=points.filter(p=>p.production!=null&&p.water!=null);
- const fuelProd=fuelPairs.reduce((s,p)=>s+Number(p.production),0),fuelTotal=fuelPairs.reduce((s,p)=>s+Number(p.diesel),0);
- const waterProd=waterPairs.reduce((s,p)=>s+Number(p.production),0),waterTotal=waterPairs.reduce((s,p)=>s+Number(p.water),0);
- if(fuelProd>0)summaries.push('گازوئیل به‌ازای هر تن تولید در روزهای دارای هر دو ثبت: '+fmt(fuelTotal/fuelProd)+' تن/تن');
- if(waterProd>0)summaries.push('آب به‌ازای هر تن تولید در روزهای دارای هر دو ثبت: '+fmt(waterTotal/waterProd)+' تانکر/تن');
- $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('<br>')+'</div>';
 }
-async function runAnalysis(){
- let mode=$('#analysis-mode')?.value||'daily';const month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405';let from=$('#analysis-start')?.value||'1405-01-01',to=$('#analysis-end')?.value||'1405-01-31';
- const a=$('#analysis-metric-a').value,b=$('#analysis-metric-b').value;
- const electricityStart=$('#monthly-electricity-form [name="start_date"]')?.value?.trim(),electricityEnd=$('#monthly-electricity-form [name="end_date"]')?.value?.trim();
- const electricityRange=(a==='electricity'||b==='electricity')&&electricityStart&&electricityEnd;
- if(electricityRange){mode='range';from=electricityStart;to=electricityEnd;}
- const url='/api/analytics?mode='+mode+(mode==='daily'?'&month='+encodeURIComponent(month):mode==='monthly'?'&year='+encodeURIComponent(year):'&start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to));
- const btn=$('#analysis-run');if(btn)btn.disabled=true;
- try{const r=await fetch(url);const d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در دریافت اطلاعات');drawAnalysis(d.points,[a,b],Number($('#analysis-degree').value));$('#analysis-note').textContent='دوره: '+d.period+' | نقاط دارای اطلاعات: '+d.points.length+' | خط پیوسته: داده ثبت‌شده | خط‌چین: روند آماری. شاخص‌ها مقیاس عمودی مستقل دارند.'+(electricityRange?' | بازه نمودار مطابق تاریخ شروع و پایان مصرف برق است.':'');}
- catch(e){$('#analysis-summary').textContent=e.message;}
- finally{if(btn)btn.disabled=false;}
+async function refreshAnalysis(){
+ const start=$('#analysis-start')?.value?.trim()||'',end=$('#analysis-end')?.value?.trim()||'';
+ let url;
+ if(start&&end)url='/api/analytics?mode=range&start_date='+encodeURIComponent(start)+'&end_date='+encodeURIComponent(end);
+ else url='/api/analytics?mode=daily&month='+encodeURIComponent(analysisCurrentMonth||$('#month')?.value||'');
+ const note=$('#analysis-note');if(note)note.textContent='در حال دریافت داده‌ها...';
+ try{const response=await fetch(url,{cache:'no-store'}),data=await response.json();if(!response.ok)throw new Error(data.detail||'دریافت داده‌های نمودار ناموفق بود');window._analysisPoints=data.points||[];drawAnalysis(window._analysisPoints);if(note)note.textContent='دوره: '+(data.period||'')+' | نقاط: '+window._analysisPoints.length+(start&&end?' | بازه انتخابی':' | ماه جاری');}
+ catch(error){if(note)note.textContent=error.message;}
 }
-$('#analysis-mode')?.addEventListener('change',()=>{let mode=$('#analysis-mode').value;$('#analysis-month-wrap').hidden=mode!=='daily';$('#analysis-year-wrap').hidden=mode!=='monthly';$('#analysis-start-wrap').hidden=mode!=='range';$('#analysis-end-wrap').hidden=mode!=='range';});
-$('#analysis-run')?.addEventListener('click',runAnalysis);
-document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degree,#analysis-year,#analysis-month,#analysis-start,#analysis-end').forEach(x=>x.addEventListener('change',runAnalysis));
-window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))runAnalysis();});
-
-document.querySelector('[data-tab="analytics"]')?.addEventListener('click',()=>setTimeout(runAnalysis,0));
+function initAnalysisChartControls(){
+ const fields=[$('#analysis-start'),$('#analysis-end')].filter(Boolean);
+ fields.forEach(input=>input.addEventListener('input',()=>{
+  const digits=input.value.replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/\\D/g,'').slice(0,8);
+  input.value=digits.length>6?digits.slice(0,4)+'/'+digits.slice(4,6)+'/'+digits.slice(6):digits.length>4?digits.slice(0,4)+'/'+digits.slice(4):digits;
+ }));
+ fields.forEach(input=>input.addEventListener('change',refreshAnalysis));
+ document.querySelectorAll('#analysis-chart-controls [data-analysis-series]').forEach(box=>box.addEventListener('change',()=>drawAnalysis(window._analysisPoints||[])));
+}
+async function initAnalysisChart(){
+ analysisCurrentMonth=$('#month')?.value||'';
+ try{const response=await fetch('/api/available-months',{cache:'no-store'});if(response.ok){const data=await response.json();if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(data.current_month||'')))analysisCurrentMonth=String(data.current_month);}}catch(_error){}
+ initAnalysisChartControls();await refreshAnalysis();
+}
+initAnalysisChart();
+window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))drawAnalysis(window._analysisPoints||[]);});
+document.querySelector('[data-tab="analytics"]')?.addEventListener('click',()=>setTimeout(refreshAnalysis,0));
 
 async function refreshServerClock(){
  const el=$('#server-clock');if(!el)return;
