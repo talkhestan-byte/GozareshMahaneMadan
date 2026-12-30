@@ -66,7 +66,7 @@ fetch("/api/settings",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("set
       <div><small>فروش ماه</small><strong id="manager-sales">—</strong><em>تن</em></div>
       <div><small>دپوی موجود</small><strong id="manager-difference">—</strong><em>تن</em></div>
     </div>
-    <div class="manager-chart-legend"><span><i class="legend-out"></i> تولید</span><span><i class="legend-in"></i> فروش</span></div>
+    <div class="manager-chart-legend" id="manager-chart-legend"></div>
     <div class="manager-chart-wrap"><canvas id="manager-chart" height="190"></canvas></div>
     <div id="manager-chart-controls" class="manager-chart-controls" dir="rtl">
       <div class="manager-chart-series" aria-label="پارامترهای نمودار">
