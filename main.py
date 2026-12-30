@@ -48,6 +48,8 @@ def init():
  CREATE INDEX IF NOT EXISTS idx_haulage_services_project ON haulage_services(project_id);
  ''')
  for k,v in [('truck_weight','24'),('truck2_weight','18'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','0'),('show_analytics','0'),('manager_theme','dark')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
+ if c.execute("SELECT value FROM settings WHERE key='truck_weight'").fetchone()[0]=='20': c.execute("UPDATE settings SET value='24' WHERE key='truck_weight'")
+ c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('truck2_weight','18')")
  if not c.execute('SELECT 1 FROM users').fetchone():
   user='admin'; password='1234'; c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); (DATA/'initial_admin_credentials.txt').write_text(f'نام کاربری مدیر: {user}\\nرمز موقت: {password}\\nپس از ورود، رمز را تغییر دهید و این فایل را حذف کنید.\\n',encoding='utf-8')
  cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
@@ -167,7 +169,7 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
    source_day=jdate(original_day)
    editor=require(req)
    if not daily_period_allowed(editor,source_day) or not daily_period_allowed(editor,new_day):
-    raise HTTPException(403,'ویرایش گزارش فقط برای ماه جاری و ماه‌های ششم تا نهم سال جاری مجاز است')
+    raise HTTPException(403,'ویرایش گزارش فقط برای شهریور تا آذر ۱۴۰۵ مجاز است')
    if not c.execute('SELECT id FROM daily WHERE day=?',(source_day,)).fetchone():
     raise HTTPException(404,'گزارش موردنظر پیدا نشد')
    if c.execute('SELECT id FROM daily WHERE day=? AND day<>?',(new_day,source_day)).fetchone():
@@ -183,10 +185,10 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
     raise HTTPException(400,'برای ویرایش گزارش، ابتدا از جدول ریز روزانه دکمه ویرایش را بزنید')
    creator=require_access(req,'daily.create')
    if not daily_period_allowed(creator,new_day):
-    raise HTTPException(403,'ثبت گزارش روزانه فقط برای ماه جاری و ماه‌های ششم تا نهم سال جاری مجاز است')
-   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person)<0:
+    raise HTTPException(403,'ثبت گزارش روزانه فقط برای شهریور تا آذر ۱۴۰۵ مجاز است')
+   if min(truck_count,truck2_count,bucket_count,truck_weight,truck2_weight,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''INSERT INTO daily(day,kind,work_fraction,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,work_fraction,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes))
+   c.execute('''INSERT INTO daily(day,kind,work_fraction,reason,truck_count,truck_weight,truck2_count,truck2_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,work_fraction,reason,truck_count,truck_weight,truck2_count,truck2_weight,bucket_count,bucket_weight,production,sales_tons,insured_workers,meal_count_per_person,meal_type,notes))
   c.commit()
  except:
   c.rollback()
@@ -449,7 +451,7 @@ def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
   if x['kind'] in z: z[x['kind']]+=x['quantity']
  report=[]
  for x in daily_rows:
-  day=x['day']; inc=x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
+  day=x['day']; inc=x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
   report.append(dict(x,display_day=jshow(day),incoming=inc,electricity=0,diesel=dl.get('diesel',0),water=dl.get('water',0)))
  totals={'trucks':sum(x['truck_count']+x['truck2_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'sales':sum(x['sales_tons'] for x in report),'electricity':electricity_row[0]['kwh'] if electricity_row else 0,'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
  haulage_enabled=has_permission(u,'haulage.report.view')
@@ -475,7 +477,7 @@ def get_day_for_edit(req:Request,day:str):
   day_month=jdatetime.date.fromgregorian(date=gregorian_day).strftime('%Y-%m')
  except Exception: raise HTTPException(400,'تاریخ نامعتبر است')
  editor=require(req)
- if not daily_period_allowed(editor,gregorian_day.isoformat()): raise HTTPException(403,'ویرایش اطلاعات روزانه فقط برای ماه جاری و ماه‌های ششم تا نهم سال جاری مجاز است')
+ if not daily_period_allowed(editor,gregorian_day.isoformat()): raise HTTPException(403,'ویرایش اطلاعات روزانه فقط برای شهریور تا آذر ۱۴۰۵ مجاز است')
  c=conn()
  try:
   daily_row=c.execute('SELECT * FROM daily WHERE day=?',(day,)).fetchone()
@@ -504,7 +506,7 @@ async def save_day_edit(req:Request,day:str):
   if not old: raise HTTPException(404,'گزارش روز پیدا نشد')
   fields=('kind','work_fraction','reason','truck_count','truck_weight','truck2_count','truck2_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person','meal_type','notes')
   vals=[daily_data.get(k) for k in fields]
-  if vals[7] is None: vals[7]=0
+  if vals[9] is None: vals[9]=0
   if any(v is None for v in vals[2:9]): raise HTTPException(400,'فیلدهای عددی گزارش روز کامل نیستند')
   try:
    numeric=[float(daily_data.get(k,0) or 0) for k in ('truck_count','truck_weight','truck2_count','truck2_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person')]
@@ -513,7 +515,7 @@ async def save_day_edit(req:Request,day:str):
    if not 0<=work_fraction_value<=1: raise HTTPException(400,'ضریب کارکرد باید بین صفر و یک باشد')
    vals[1]=work_fraction_value
   except (TypeError,ValueError): raise HTTPException(400,'مقادیر عددی نامعتبر است')
-  c.execute('UPDATE daily SET kind=?,work_fraction=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?',tuple(vals)+(day,))
+  c.execute('UPDATE daily SET kind=?,work_fraction=?,reason=?,truck_count=?,truck_weight=?,truck2_count=?,truck2_weight=?,bucket_count=?,bucket_weight=?,production=?,sales_tons=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?',tuple(vals)+(day,))
   specs=(('deliveries','deliveries',('kind','quantity','unit','note')),('drilling','drilling',('holes','meters','workers','part_time','leave_count','kind','reason')),('events','events',('kind','description','sample_no')))
   for table,key,columns in specs:
    items=payload.get(key,[])
@@ -548,12 +550,12 @@ def summary(req:Request,month:str=''):
  month=normalize_digits(month)
  start=jdate(month+'-01'); y,m=map(int,month.split('-')); nextm=jdatetime.date(y+1,1,1) if m==12 else jdatetime.date(y,m+1,1); end=nextm.togregorian().isoformat()
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=? ORDER BY id DESC',(month,)); electricity=rows('SELECT * FROM monthly_electricity WHERE month=?',(month,))
- incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); sales=sum(x['sales_tons'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
+ incoming=sum(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); sales=sum(x['sales_tons'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
  opening=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(start,))[0]['balance']
  initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
  opening+=initial_stock
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
- return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+ return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'sales_tons':round(sales,3),'opening_stock':round(opening,3),'stock_difference':round(opening+production-sales,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='water'),3),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['truck2_count']*x['truck2_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
 @app.get('/api/summary-range')
 def summary_range(req:Request,start_date:str='',end_date:str=''):
  require_access(req,'dashboard.view')
@@ -680,7 +682,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=start.togregorian(); last=nxt.togregorian()-timedelta(days=1)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'sales':round(d['sales_tons'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['truck2_count']*d['truck2_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
  try: year=int(normalize_digits(year)); start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
