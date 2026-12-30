@@ -274,6 +274,8 @@ def save_monthly_electricity(req:Request,start_date:str=Form(...),end_date:str=F
  c=conn()
  try:
   existing=c.execute('SELECT id FROM electricity_periods WHERE start_day=? AND end_day=?',(start_day,end_day)).fetchone()
+  overlap=c.execute('SELECT id FROM electricity_periods WHERE start_day<=? AND end_day>=? AND NOT (start_day=? AND end_day=?) LIMIT 1',(end_day,start_day,start_day,end_day)).fetchone()
+  if overlap: raise HTTPException(400,'این بازه با یک بازه مصرف برق ثبت‌شده دیگر هم‌پوشانی دارد؛ ابتدا بازه قبلی را اصلاح کنید')
   if existing:
    require_access(req,'cadastral.edit')
    c.execute('UPDATE electricity_periods SET kwh=?,note=? WHERE id=?',(kwh,note,existing['id']))
