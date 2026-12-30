@@ -347,9 +347,79 @@ async def update_user(req:Request,uid:int):
  finally:
   c.close()
 
+@app.post('/api/users/{uid}/delete')
+def delete_user(req:Request,uid:int):
+ require(req,True)
+ c=conn()
+ try:
+  target=c.execute('SELECT id,username,role FROM users WHERE id=?',(uid,)).fetchone()
+  if not target: raise HTTPException(404,'کاربر پیدا نشد')
+  if target['role']=='manager' or target['username']=='admin':
+   raise HTTPException(403,'حساب مدیر اصلی قابل حذف از این بخش نیست')
+  c.execute('DELETE FROM users WHERE id=?',(uid,))
+  c.commit()
+  return {'ok':True,'message':'حساب کاربری حذف شد؛ اطلاعات ثبت‌شده معدن بدون تغییر باقی ماند.'}
+ except:
+  c.rollback()
+  raise
+ finally:
+  c.close()
+
 @app.get('/monthly-report',response_class=HTMLResponse)
-def monthly_report(req:Request,month:str=''):
+def monthly_report(req:Request,month:str='',mode:str='month',year:int=0):
  u=require_access(req,'dashboard.view')
+ if mode=='year':
+  current_year=jdatetime.date.today().year
+  if not year: year=current_year
+  if year<1300 or year>1600: raise HTTPException(400,'سال شمسی نامعتبر است')
+  first=jdatetime.date(year,1,1).togregorian().isoformat()
+  next_year=jdatetime.date(year+1,1,1).togregorian().isoformat()
+  daily_rows=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(first,next_year))
+  delivery_rows=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(first,next_year))
+  drill_rows=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(first,next_year))
+  electricity_rows=rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<=?',(f'{year:04d}-01',f'{year:04d}-12'))
+  electricity_by_month={x['month']:float(x['kwh']) for x in electricity_rows}
+  delivery_by_day={}
+  for item in delivery_rows:
+   bucket=delivery_by_day.setdefault(item['day'],{'diesel':0.0,'water':0.0})
+   if item['kind'] in bucket: bucket[item['kind']]+=float(item['quantity'])
+  drill_by_month={}
+  for item in drill_rows:
+   key=jdatetime.date.fromgregorian(date=date.fromisoformat(item['day'])).strftime('%Y-%m')
+   drill_by_month[key]=drill_by_month.get(key,0.0)+float(item['meters'])
+  annual_rows=[]
+  opening_rows=rows('SELECT COALESCE(SUM(production-sales_tons),0) AS balance FROM daily WHERE day<?',(first,))
+  initial_stock=float((rows("SELECT value FROM settings WHERE key='initial_stock_tons'") or [{'value':'0'}])[0]['value'])
+  running_stock=float(opening_rows[0]['balance'] or 0)+initial_stock
+  annual_totals={'days':0,'worked':0,'holidays':0,'incoming':0.0,'production':0.0,'sales':0.0,'diesel':0.0,'water':0.0,'electricity':sum(electricity_by_month.values()),'drilling_meters':sum(drill_by_month.values())}
+  for jm in range(1,13):
+   key=f'{year:04d}-{jm:02d}'
+   month_start=jdatetime.date(year,jm,1).togregorian().isoformat()
+   month_end=(jdatetime.date(year+1,1,1) if jm==12 else jdatetime.date(year,jm+1,1)).togregorian().isoformat()
+   md=[x for x in daily_rows if month_start<=x['day']<month_end]
+   incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in md if x['kind']=='work')
+   production=sum(float(x['production']) for x in md)
+   sales=sum(float(x['sales_tons']) for x in md)
+   diesel=sum(delivery_by_day.get(x['day'],{}).get('diesel',0.0) for x in md)
+   water=sum(delivery_by_day.get(x['day'],{}).get('water',0.0) for x in md)
+   worked=sum(1 for x in md if x['kind']=='work')
+   holidays=sum(1 for x in md if x['kind']=='holiday')
+   annual_rows.append({'month':key,'month_name':jdatetime.date(year,jm,1).strftime('%B'),'days':len(md),'worked':worked,'holidays':holidays,'incoming':incoming,'production':production,'sales':sales,'diesel':diesel,'water':water,'electricity':electricity_by_month.get(key,0.0),'drilling_meters':drill_by_month.get(key,0.0),'opening_stock':running_stock,'closing_stock':running_stock+production-sales})
+   running_stock+=production-sales
+   for field,value in [('days',len(md)),('worked',worked),('holidays',holidays),('incoming',incoming),('production',production),('sales',sales),('diesel',diesel),('water',water)]:
+    annual_totals[field]+=value
+  annual_totals['opening_stock']=annual_rows[0]['opening_stock']
+  annual_totals['closing_stock']=running_stock
+  annual_totals['haulage_services']=0
+  annual_totals['haulage_trucks']=0
+  annual_totals['haulage_weight']=0
+  annual_totals['haulage_fare']=0
+  haulage_enabled=has_permission(u,'haulage.report.view')
+  if haulage_enabled:
+   h=rows("SELECT COUNT(*) AS services,COUNT(DISTINCT truck_id) AS trucks,COALESCE(SUM(weight),0) AS weight,COALESCE(SUM(fare),0) AS fare FROM haulage_services WHERE day>=? AND day<?",(first,next_year))[0]
+   annual_totals.update({'haulage_services':h['services'],'haulage_trucks':h['trucks'],'haulage_weight':h['weight'],'haulage_fare':h['fare']})
+  return templates.TemplateResponse('monthly_report.html',{'request':req,'mode':'year','year':year,'annual_rows':annual_rows,'annual_totals':annual_totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M'),'haulage_enabled':haulage_enabled})
+ if mode!='month': raise HTTPException(400,'نوع گزارش نامعتبر است')
  if not month: month=jdatetime.date.today().strftime('%Y-%m')
  month=normalize_digits(month)
  try:
