@@ -26,8 +26,23 @@
   syncMode();
  }).catch(()=>{const [y,m]=current.split('-').map(Number);if(y&&m){const option=document.createElement('option');option.value=current;option.textContent=names[m-1]+' '+y;select.appendChild(option);}const fallback=String(currentYear||new Date().getFullYear());const o=document.createElement('option');o.value=fallback;o.textContent=fallback;yearSelect.appendChild(o);yearSelect.value=fallback;syncMode();});
  select.addEventListener('change',()=>{location.href='/monthly-report?month='+encodeURIComponent(select.value)});
+ const rangeStart=document.getElementById('report-range-start'),rangeEnd=document.getElementById('report-range-end');
+ function autoFormatJalaliDate(input){
+  const digits=String(input.value||'').replace(/[۰-۹]/g,ch=>String(ch.charCodeAt(0)-1776)).replace(/[٠-٩]/g,ch=>String(ch.charCodeAt(0)-1632)).replace(/\\D/g,'').slice(0,8);
+  let formatted=digits;
+  if(digits.length>6)formatted=digits.slice(0,4)+'-'+digits.slice(4,6)+'-'+digits.slice(6);
+  else if(digits.length>4)formatted=digits.slice(0,4)+'-'+digits.slice(4);
+  input.value=formatted;
+ }
+ [rangeStart,rangeEnd].forEach(input=>{
+  input.setAttribute('maxlength','10');
+  input.setAttribute('dir','ltr');
+  input.setAttribute('autocomplete','off');
+  input.addEventListener('input',()=>autoFormatJalaliDate(input));
+  input.addEventListener('paste',()=>setTimeout(()=>autoFormatJalaliDate(input),0));
+ });
  const run=document.getElementById('report-range-run'),result=document.getElementById('report-range-result');
- run.addEventListener('click',async()=>{const from=document.getElementById('report-range-start').value.trim(),to=document.getElementById('report-range-end').value.trim();if(!from||!to){result.style.display='block';result.textContent='تاریخ شروع و پایان را وارد کنید.';return;}run.disabled=true;try{const response=await fetch('/api/summary-range?start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to),{cache:'no-store'});const d=await response.json();if(!response.ok)throw new Error(d.detail||'دریافت گزارش ناموفق بود');result.style.display='block';result.textContent='گزارش '+d.period+' | روزهای کاری: '+d.worked_days+' | فروش: '+d.sales_tons+' تن | تولید: '+d.production_tons+' تن | گازوئیل: '+d.diesel_tons+' لیتر | آب: '+d.water_tons+' لیتر | متراژ حفاری: '+d.drilling_meters+' متر | دپوی موجود: '+d.stock_difference+' تن';}catch(error){result.style.display='block';result.textContent=error.message;}finally{run.disabled=false;}});
+ run.addEventListener('click',async()=>{autoFormatJalaliDate(rangeStart);autoFormatJalaliDate(rangeEnd);const from=rangeStart.value.trim(),to=rangeEnd.value.trim();if(!from||!to){result.style.display='block';result.textContent='تاریخ شروع و پایان را وارد کنید.';return;}run.disabled=true;try{const response=await fetch('/api/summary-range?start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to),{cache:'no-store'});const d=await response.json();if(!response.ok)throw new Error(d.detail||'دریافت گزارش ناموفق بود');result.style.display='block';result.textContent='گزارش '+d.period+' | روزهای کاری: '+d.worked_days+' | فروش: '+d.sales_tons+' تن | تولید: '+d.production_tons+' تن | گازوئیل: '+d.diesel_tons+' لیتر | آب: '+d.water_tons+' لیتر | متراژ حفاری: '+d.drilling_meters+' متر | دپوی موجود: '+d.stock_difference+' تن';}catch(error){result.style.display='block';result.textContent=error.message;}finally{run.disabled=false;}});
 
 })();
 </script>
